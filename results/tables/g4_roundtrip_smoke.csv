@@ -1,0 +1,6 @@
+PatientID,dice_roundtrip,centroid_shift_mm,eff_spacing,resampled_shape
+LCTSC-Train-S1-001,0.9892114195624011,0.2556265874409082,"(np.float64(2.0), np.float64(2.005), np.float64(3.0))","(250, 150, 140)"
+LCTSC-Train-S1-002,0.9893511810446975,0.1688449969170118,"(np.float64(1.998), np.float64(2.005), np.float64(3.0))","(242, 131, 161)"
+LCTSC-Train-S2-001,0.9894816509043793,0.11501895699469153,"(np.float64(2.0), np.float64(1.995), np.float64(3.008))","(250, 186, 133)"
+LCTSC-Train-S2-002,0.9845627376743676,0.46521489008430805,"(np.float64(1.996), np.float64(1.995), np.float64(2.992))","(248, 141, 127)"
+LCTSC-Train-S3-001,0.9871945340512811,0.09825496971440777,"(np.float64(2.002), np.float64(2.008), np.float64(3.0))","(233, 129, 136)"

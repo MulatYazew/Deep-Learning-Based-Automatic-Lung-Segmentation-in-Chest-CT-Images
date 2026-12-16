@@ -1,0 +1,6 @@
+PatientID,n_ct_slices,rt_manufacturer,roi_names,ref_series_ok,for_ok,ref_sops_in_ct,ref_sops_all_present,contour_types,lung_contour_plane_max_dist_mm
+LCTSC-Train-S1-001,140,MIM Software Inc.,SpinalCord|Lung_R|Lung_L|Heart|Esophagus,True,True,140/140,True,"{""CLOSED_PLANAR"": 445}",0.0
+LCTSC-Train-S1-002,161,MIM Software Inc.,SpinalCord|Lung_R|Lung_L|Heart|Esophagus,True,True,120/120,True,"{""CLOSED_PLANAR"": 421}",0.0
+LCTSC-Train-S2-001,160,MIM Software Inc.,Esophagus|Heart|Lung_L|Lung_R|SpinalCord,True,True,155/155,True,"{""CLOSED_PLANAR"": 480}",0.0
+LCTSC-Train-S2-002,152,MIM Software Inc.,Esophagus|Heart|Lung_L|Lung_R|SpinalCord,True,True,149/149,True,"{""CLOSED_PLANAR"": 459}",0.0
+LCTSC-Train-S3-001,204,MIM Software Inc.,Heart|Esophagus|SpinalCord|Lung_R|Lung_L,True,True,190/190,True,"{""CLOSED_PLANAR"": 621}",0.0

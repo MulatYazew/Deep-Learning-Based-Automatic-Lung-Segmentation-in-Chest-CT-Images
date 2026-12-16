@@ -1,0 +1,7 @@
+{
+  "budget_h": 0.0,
+  "epochs": 2,
+  "iters_per_epoch": 5,
+  "val_every": 1,
+  "est_total_h": NaN
+}

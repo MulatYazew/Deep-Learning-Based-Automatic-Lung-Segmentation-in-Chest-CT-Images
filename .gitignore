@@ -235,3 +235,7 @@ docs/course/
 *.nii
 *.nii.gz
 *.dcm
+
+# v3 additions
+results/predictions/
+results/standalone/

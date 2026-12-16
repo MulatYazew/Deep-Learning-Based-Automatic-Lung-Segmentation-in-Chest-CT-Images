@@ -1,0 +1,19 @@
+# Direct dependencies (ranges). Exact environment: requirements-lock.txt
+torch>=2.5
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-image>=0.22
+matplotlib>=3.8
+pydicom>=3.0
+SimpleITK>=2.3
+nibabel>=5.2
+rt-utils>=1.2
+jupyter>=1.0
+ipykernel>=6.29
+jupytext>=1.16
+papermill>=2.5
+nbclient>=0.10
+nbformat>=5.9
+pytest>=8.0
+tqdm>=4.66

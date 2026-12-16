@@ -1,0 +1,21 @@
+{
+  "config_id": "b2_p128x128x64_c16_l4",
+  "batch": 2,
+  "patch": [
+    128,
+    128,
+    64
+  ],
+  "base": 16,
+  "levels": 4,
+  "t_iter_s": 3.037144088745117,
+  "peak_GB": 5.323358208,
+  "fov_cm3": 12582.912,
+  "patches_in_budget": 12090,
+  "t_infer_largest_s": 5.629861116409302,
+  "largest_model_grid": [
+    256,
+    192,
+    144
+  ]
+}

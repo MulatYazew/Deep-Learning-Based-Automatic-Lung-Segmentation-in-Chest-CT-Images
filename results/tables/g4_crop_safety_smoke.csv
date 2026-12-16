@@ -1,0 +1,6 @@
+PatientID,lung_outside_crop,min_margin_mm
+LCTSC-Train-S1-001,0,44.921875
+LCTSC-Train-S1-002,0,32.2265625
+LCTSC-Train-S2-001,0,56.640596
+LCTSC-Train-S2-002,0,41.015604
+LCTSC-Train-S3-001,0,28.125
