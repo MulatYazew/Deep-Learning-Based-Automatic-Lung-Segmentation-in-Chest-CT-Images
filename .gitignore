@@ -239,3 +239,11 @@ docs/course/
 # v3 additions
 results/predictions/
 results/standalone/
+
+# macOS folder metadata
+.DS_Store
+
+# deliverable (patient data and predictions) and smoke-run outputs
+results/submission/
+results/**/*_smoke*
+results/run_status/*smoke*

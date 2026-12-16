@@ -1,3 +1,0 @@
-PatientID,dice_same_order,dice_reversed,slice_order,error
-LCTSC-Train-S1-001,0.9945015287471731,0.6069661243009288,same,
-LCTSC-Train-S1-002,0.9947846823419222,0.674139984048768,same,

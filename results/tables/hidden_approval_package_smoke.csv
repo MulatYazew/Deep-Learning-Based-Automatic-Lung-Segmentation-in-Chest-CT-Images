@@ -1,3 +1,0 @@
-patient,shape,ct_shape,dtype,unique,volume_L,components_26,volume_warn
-LUNG1-001,"(512, 512, 134)","(512, 512, 134)",uint8,"[0, 1]",40.01345443725586,1,True
-LUNG1-002,"(512, 512, 111)","(512, 512, 111)",uint8,"[0, 1]",20.332664599977093,1,True

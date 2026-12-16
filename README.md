@@ -7,7 +7,7 @@ binary `lung_mask.npy` for each hidden-test patient, on the exact delivered grid
 
 - The executable workflow is the central notebook `notebooks/LCTSC_3D_UNet_Lung_Segmentation.ipynb`.
 - Every implementation lives in the package `src/`; all parameters are in `config/config.py`.
-- The specification is `CLAUDE.md`; the assignment is `docs/assignment.txt`.
+- The assignment is `docs/assignment.txt`. How an AI assistant was used in this project is stated in `ai_disclosure/AI_USE_STATEMENT.md`.
 
 > A good Dice on this dataset is **not** clinical validation.
 
@@ -30,9 +30,61 @@ running on the CPU.
 ```text
 dataset/lctsc/<PatientID>/<study>/<series>/*.dcm        LCTSC DICOM (60 patients, CT + RTSTRUCT)
 dataset/metadata/metadata.csv                          TCIA manifest
-dataset/hidden_test_nifti/LUNG1-xxx/CT.nii.gz          hidden test (read-only; lung_mask.npy is written here after approval)
+dataset/hidden_test_nifti/LUNG1-xxx/CT.nii.gz          hidden test, NIfTI release (read-only)
+dataset/hidden_test_dataset/LUNG1-xxx/{ct.npy,pixdim.npy}  hidden test, the assignment's .npy release (read-only)
 dataset/processed/cases/<PatientID>.npz                reconstructed HU volume + masks + affine (Phase 2 output)
-work/cache/  work/checkpoints/  work/logs/             model-ready cache, checkpoints, logs
+```
+
+## Folders
+
+| Folder | Purpose | In git? |
+|---|---|---|
+| `notebooks/` | The one notebook that runs the whole project and shows its results | yes |
+| `src/` | All Python code, one module per responsibility (table below) | yes |
+| `config/` | `config.py`: every parameter in one place, with unit and rationale | yes |
+| `tests/` | Automated tests (pytest) of the same functions the notebook calls | yes |
+| `docs/` | Course inputs: the assignment text and the lecture PDFs (read-only) | assignment only |
+| `dataset/` | Patient data: raw LCTSC DICOM, metadata, both hidden-test releases, reconstructed cases | never |
+| `work/` | Regenerable machine files: preprocessed cache, model checkpoints, frozen recipe, run logs | never |
+| `results/` | Evidence and deliverables: gates, decision log, tables, run status, presentation, submission copy | yes (except masks) |
+| `figures/` | All figures (PNG, 200 dpi), grouped by topic | yes |
+| `ai_disclosure/` | How an AI assistant was used, and the specification it followed | yes |
+| `.venv/` | The project's private Python environment | never |
+
+`__pycache__/` folders are created automatically by Python (compiled bytecode) and are ignored by git.
+
+## Project flow
+
+The notebook runs eight stages in order. Each stage ends with a quality gate: a table of measured checks in
+`results/gates/`. A failed critical check stops the run, and later stages never start without the earlier gates.
+
+```text
+ STAGE                         NOTEBOOK §  MODULES                                   KEY OUTPUT                        GATE
+ 1 Discover data               1–3         data_analysis, dicom_reader, rtstruct_reader  audits, hidden inventory + hashes  G0
+ 2 Reconstruct CT + masks      4–5         dicom_reader, rtstruct_reader, geometry   dataset/processed/cases/*.npz     G1, G2
+ 3 Verify geometry             6–7         geometry, data_analysis, visualization    orientation report, QC figures    G3
+ 4 Preprocess + split          8–11        preprocessing, dataset, augmentation      work/cache/, split.json           G4, G5
+ 5 Model check                 12–14       model, losses, metrics, training          benchmark, overfit test, plan     G6
+ 6 Train + select + freeze     15–21       training, evaluation, inference           best.pt → frozen_recipe.json,     G7
+                                                                                     internal-test result (once)
+ 7 Hidden-test inference       22–26       inference, preprocessing, evaluation      results/submission/…/lung_mask.npy G8
+ 8 Report                      27–28       evaluation, visualization                 headline table, limitations       —
+```
+
+One path is shared by every image, so training and test data cannot drift apart:
+
+```text
+CT (HU) ─► preprocess_ct ─► 3D U-Net (sliding window) ─► restore_to_grid ─► threshold + post-processing ─► mask
+          (clip, body crop,                               (exact inverse,      (frozen on validation
+           2×2×3 mm, window)                               soft scores)         patients only)
+```
+
+Training, validation, the internal test and the hidden test all call this same chain. The code dependencies point
+one way only:
+
+```text
+config ─► utils ─► geometry ─► dicom_reader, rtstruct_reader ─► preprocessing ─► augmentation, dataset
+       ─► model, losses, metrics ─► evaluation ─► training, inference ─► data_analysis, visualization ─► notebook
 ```
 
 ## Repository structure and module roles
@@ -63,10 +115,12 @@ work/cache/  work/checkpoints/  work/logs/             model-ready cache, checkp
 - The tests import the same functions.
 
 **How the hidden test is protected.**
-- Hashes are recorded at the first inventory (`results/tables/hidden_hashes.json`).
+- Both hidden releases are read-only; hashes of every input file are recorded at the first inventory
+  (`results/tables/hidden_hashes.json`, `results/tables/hidden_npy_hashes.json`).
 - Predictions are staged in `results/predictions/`.
-- `inference.export_masks` is the only writer into the hidden folders. It refuses unless the frozen recipe exists, a
-  frozen `APPROVAL-HIDDEN-WRITE` row is in the decision log and the hashes match.
+- `inference.export_masks` builds the deliverable as a copy, `results/submission/hidden_test_dataset/LUNG1-xxx/`
+  (`ct.npy`, `pixdim.npy`, `lung_mask.npy`). It refuses unless the frozen recipe exists, a frozen
+  `APPROVAL-HIDDEN-WRITE` row is in the decision log and the hashes match.
 - Smoke runs write only to `work/smoke_masks/`.
 
 **How the internal test is protected.** `dataset.guard_internal_test` raises before `work/frozen_recipe.json` exists
@@ -79,17 +133,20 @@ and logs every access in `results/tables/internal_test_access_log.csv`.
 PYTORCH_ENABLE_MPS_FALLBACK=0 .venv/bin/python -m pytest -q tests/
 
 # smoke run (5 training patients, tiny settings, < 15 min; never writes to hidden folders)
-PYTORCH_ENABLE_MPS_FALLBACK=0 .venv/bin/papermill notebooks/LCTSC_3D_UNet_Lung_Segmentation.ipynb \
-    work/logs/runs/smoke_<id>.ipynb -p MODE smoke -p PHASE_LIMIT 7 -p RUN_ID smoke_<id>
+NB=notebooks/LCTSC_3D_UNet_Lung_Segmentation.ipynb
+PYTORCH_ENABLE_MPS_FALLBACK=0 .venv/bin/papermill $NB $NB -p MODE smoke -p PHASE_LIMIT 7 -p RUN_ID smoke_<id> \
+    > work/logs/runs/smoke_<id>.log 2>&1
 
-# full run up to training/selection (long; under caffeinate)
-PYTORCH_ENABLE_MPS_FALLBACK=0 caffeinate -i nohup .venv/bin/papermill notebooks/LCTSC_3D_UNet_Lung_Segmentation.ipynb \
-    work/logs/runs/full_<id>.ipynb -p MODE full -p PHASE_LIMIT 6 -p RUN_ID full_<id> > work/logs/runs/full_<id>.log 2>&1 &
+# full run (long; under caffeinate)
+PYTORCH_ENABLE_MPS_FALLBACK=0 caffeinate -i nohup .venv/bin/papermill $NB $NB -p MODE full -p PHASE_LIMIT 7 \
+    -p RUN_ID full_<id> > work/logs/runs/full_<id>.log 2>&1 &
 ```
 
-**Editing the notebook.** Edit the jupytext pair `notebooks/LCTSC_3D_UNet_Lung_Segmentation.py`, then run
-`.venv/bin/jupytext --sync notebooks/LCTSC_3D_UNet_Lung_Segmentation.py`. Gate-qualifying runs always use a fresh
-papermill kernel.
+**One notebook.** The project has exactly one notebook, `notebooks/LCTSC_3D_UNet_Lung_Segmentation.ipynb`.
+papermill executes it **in place** in a fresh kernel, so after the final run the notebook itself contains the
+outputs of its final execution. Each run's text log is kept in `work/logs/runs/<run_id>.log`, and its section
+status in `results/run_status/<run_id>.csv`. Edit the notebook directly in Jupyter or VS Code; every reusable
+function lives in `src/`.
 
 ## Outputs
 

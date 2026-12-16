@@ -1,5 +1,0 @@
-section,title,phase,status,detail,duration_s
-2.1,Environment record and MPS operator smoke test,1,EXECUTED,,0.6
-3,"Dataset discovery, metadata and hidden inventory (G0)",1,EXECUTED,,11.6
-4-5,"CT reconstruction and RTSTRUCT rasterisation (G1, G2)",2,EXECUTED,,0.0
-6,Geometry verification and hidden-test orientation (G3),3,FAILED,"GateFailure: gate G3 (full): critical FAIL in ['rule accuracy on LCTSC: LR sign (heart left) [primary]', 'rule accuracy on LCTSC: SI sign (lung centroid toward base)', 'hidden: probability that the per-axis majority is wrong']",17.6

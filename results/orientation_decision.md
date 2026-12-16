@@ -1,4 +1,7 @@
-# Orientation decision (gate G3) — verdict: **PROVISIONAL**, approved (`APPROVAL-G3`)
+# Orientation decision (gate G3) — verdict: **PROVISIONAL** (axis directions)
+
+> **Corrected 2026-12-16 (audit):** the majority-error statistic, the claim that all landmarks agree, and the separation
+> of the five aspects below. Earlier numbers are kept in git history; decision `D-ORIENT-STATS`.
 
 Evidence comes from `results/gates/gate_G3_full.csv`, `results/tables/canonical_codes.json`,
 `results/tables/landmark_validation_lctsc_full.csv`, `results/tables/landmark_hidden.csv` and
@@ -12,8 +15,10 @@ Evidence comes from `results/gates/gate_G3_full.csv`, `results/tables/canonical_
 - Zooms (0.977, 0.977, 3.0) mm or (0.9766, 0.9766, 3.0) mm. By the NIfTI-1 standard, pixdim[1..3] are the spacings of
   array axes 0..2, so the spacing is already in array-axis order.
 - Consistency check: axis 2 has the 3.0 mm spacing and 88–134 elements (PASS).
-- The primary evidence route (NIfTI vs `ct.npy` comparison) is **NOT_RUN**: no `ct.npy` exists in this release. Masks are
-  produced on the NIfTI voxel array exactly as `nibabel` loads it (`np.asanyarray(img.dataobj)`, identity index order).
+- The primary evidence route (NIfTI vs `ct.npy` comparison) is implemented (`data_analysis.compare_hidden_releases`,
+  all 48 permutation/flip transforms, tests in `tests/test_hidden_release.py`) but **NOT_RUN** on real data: the `.npy`
+  release (`dataset/hidden_test_dataset/`) is not yet on disk. Until then masks are produced on the NIfTI voxel array
+  exactly as `nibabel` loads it (`np.asanyarray(img.dataobj)`, identity index order).
 
 ## 2 Independent anatomical verification (input-only rules, validated on LCTSC)
 
@@ -30,23 +35,68 @@ failure is recorded as `D-G3-ATTEMPT1`. The criterion was then fixed *before* re
 accurate on LCTSC, and the per-axis majority over the 10 hidden cases must have a binomial probability of being wrong
 < 10⁻³.
 
-Hidden-test votes: `LAS` in 9/10 cases. `LUNG1-009` dissents on the LR sign only (heart offset −7.6 mm), consistent
-with the measured 8 % LR-rule error rate.
+Hidden-test votes: `LAS` in 9/10 cases on the LR axis and 10/10 on the AP and SI axes.
 
-| Axis | Majority | Votes | Rule error (LCTSC) | P(majority wrong) |
-|---|---|---|---|---|
-| 0 | L | 9/10 | 0.083 | 1.8 × 10⁻⁹ |
-| 1 | A | 10/10 | 0.017 | 1.7 × 10⁻¹⁸ |
-| 2 | S | 10/10 | 0.067 | 1.7 × 10⁻¹² |
+### 2.1 Corrected statistics of the vote
 
-Visual review in `figures/orientation/hidden_vs_train_canonical*.png`, which shows a training case and all 10 hidden
-cases displayed with the codes `LAS`:
-- vertebral body and couch posterior;
-- heart predominantly on the patient's left;
-- liver dome under the right hemidiaphragm;
-- apices superior.
+Model: each case's rule errs independently with probability p (X ~ Binomial(n = 10, p) wrong votes). The majority is
+**wrong when X ≥ ⌊n/2⌋ + 1 = 6**, and X = 5 is a tie (undecided). The earlier report gave P(X ≥ 9), the tail of the
+*observed* 9-vs-1 split, and called it "P(majority wrong)": a mislabelled quantity that understated the vote's error
+probability by about four orders of magnitude. p is estimated from 60 LCTSC cases, so its one-sided 95 %
+Clopper–Pearson upper bound p_u is also used.
 
-All four landmarks agree for every hidden case. The student reviewed the figure (`APPROVAL-G3`).
+| Axis | Votes | Rule errors (LCTSC) | p̂ | p_u (95 %) | P(X ≥ 6) at p̂ | **P(X ≥ 6) at p_u** | P(tie) at p_u | Posterior P(wrong \| split) at p_u | Old value (P(X ≥ k)) |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 = L | 9/10 | 5/60 | 0.083 | 0.167 | 5.2 × 10⁻⁵ | **2.5 × 10⁻³** | 1.3 × 10⁻² | 2.7 × 10⁻⁶ | 1.8 × 10⁻⁹ |
+| 1 = A | 10/10 | 1/60 | 0.017 | 0.077 | 4.3 × 10⁻⁹ | **3.2 × 10⁻⁵** | 4.5 × 10⁻⁴ | 1.6 × 10⁻¹¹ | 1.7 × 10⁻¹⁸ |
+| 2 = S | 10/10 | 4/60 | 0.067 | 0.146 | 1.5 × 10⁻⁵ | **1.2 × 10⁻³** | 7.6 × 10⁻³ | 2.2 × 10⁻⁸ | 1.7 × 10⁻¹² |
+
+(Computed with `data_analysis.majority_error_prob`, `error_rate_upper_bound`, `posterior_majority_wrong`; regression
+tests in `tests/test_orientation_stats.py`.)
+
+**Consequence for the gate.** The pre-registered criterion is P(majority wrong) < 10⁻³. With the corrected,
+conservative statistic (at p_u), the **LR axis (2.5 × 10⁻³) and the SI axis (1.2 × 10⁻³) do not meet it**. The
+threshold is not changed. The G3 check therefore fails unless the student explicitly accepts the residual risk
+(`APPROVAL-G3-V2`), and the instructor is asked to confirm the convention (email draft, question 1).
+
+**Assumptions and limits.**
+- *Independence* is doubtful. All hidden cases come from one institution and conversion pipeline, and the LR rule
+  fails for a shared reason: soft tissue other than the heart, e.g. a hilar tumour, counted as mediastinum. Correlated
+  errors make every number above optimistic.
+- *Transfer:* the error rates were measured on LCTSC (3 institutions, few large tumours), not on NSCLC-Radiomics,
+  where tumours and atelectasis are common. On LCTSC the LR errors are spread over sites (S1 2/20, S2 1/20, S3 2/20).
+- The posterior uses the observed margin but needs an equal prior and the same independence. It is reported, not used
+  for the gate.
+- **These probabilities support the decision; they do not prove it.**
+
+### 2.2 Case-by-case review (numerical table `results/tables/landmark_hidden.csv`)
+
+| Case | Votes | Bone offset AP (mm) | Heart offset LR (mm) | Lung-size rule | Comment |
+|---|---|---|---|---|---|
+| LUNG1-001 | LAS | −15.2 | +9.1 | L | |
+| LUNG1-002 | LAS | −26.6 | +6.8 | R | |
+| LUNG1-003 | LAS | −35.9 | +3.5 | L | heart offset small |
+| LUNG1-004 | LAS | −31.5 | +8.5 | L | |
+| LUNG1-005 | LAS | −16.5 | +5.4 | R | |
+| LUNG1-006 | LAS | −48.6 | +13.2 | L | |
+| LUNG1-007 | LAS | −25.9 | +13.3 | L | no `ct.npy` in the .npy release |
+| LUNG1-008 | LAS | −18.1 | +6.0 | L | |
+| **LUNG1-009** | **RAS** | −37.7 | **−7.6** | R | **dissents on LR** |
+| LUNG1-010 | LAS | −29.3 | **+0.3** | R | heart offset ≈ 0: the rule is effectively undecided |
+
+**Correction of the earlier claim.** The previous report said that the four visual landmarks "agree for every hidden
+case". That contradicts the numbers: the heart rule votes RAS for `LUNG1-009`, is ≈ 0 for `LUNG1-010`, and the
+lung-size rule disagrees in 4 cases (002, 005, 009, 010). On LCTSC the heart-rule errors had |offset| between 0.9 and
+15.3 mm, so the size of an offset does not certify it.
+
+**Visual review (qualitative, by the assistant, from `figures/orientation/hidden_vs_train_canonical_full.png`; to be
+confirmed by the student):**
+- `LUNG1-009`: the axial slice shows a right hilar mass or consolidation. Counted as mediastinal soft tissue, it
+  explains the dissent. The descending aorta lies beside the spine on the displayed L side, and the liver lies under
+  the displayed R hemidiaphragm (coronal): both are consistent with LAS.
+- `LUNG1-010`: the descending aorta is on the displayed L side, consistent with LAS.
+
+This review is not a validated rule and is not used to pass the gate.
 
 ## 3 Decision
 - **Hidden layout:** `LAS` (axis 0 increases toward the patient's left, axis 1 toward anterior, axis 2 toward
@@ -60,8 +110,25 @@ All four landmarks agree for every hidden case. The student reviewed the figure 
   its LPS position.
 - **pixdim verdict:** the zooms are the array-axis spacings (NIfTI standard; consistent with Z and the 3.0 mm axis).
 
-## 4 Limits of the verdict
-Anatomical plausibility establishes the *direction* of each axis with very high confidence. It is **not proof of
-exact voxel correspondence**: an off-by-one shift or a sub-voxel resampling would be invisible to it. Because the masks
-are computed on the delivered array in its own index order, the only orientation risk left is a wrong axis direction,
-and the binomial analysis above bounds that risk. Verdict: **PROVISIONAL**, explicitly approved by the student.
+## 4 Five separate questions
+
+| Aspect | Evidence | Status |
+|---|---|---|
+| 1. Axis **directions** (`LAS`) | Anatomical rules validated on LCTSC, corrected vote statistics, visual review | **PROVISIONAL**: the gate criterion fails at the conservative bound; needs the student's explicit risk acceptance and the instructor's confirmation |
+| 2. Voxel **spacing** | NIfTI zooms (pixdim[1..3] = array axes 0..2), consistent with Z and the 3.0 mm axis; `pixdim.npy` = zooms to be checked | Established for NIfTI; `.npy` check NOT_RUN |
+| 3. Voxel-**array order** | Hidden arrays are never permuted or flipped; `restore_to_grid` returns masks in the delivered index order | Established by construction (tests) |
+| 4. Exact voxel **correspondence** with `ct.npy` | Array equality, identity only of 48 transforms | **NOT_RUN** until `dataset/hidden_test_dataset/` is present |
+| 5. Missing **qform/sform** | `qform_code = sform_code = 0` in all 10 headers | Cause of the uncertainty in (1); question to the instructor |
+
+Proving (4) does **not** upgrade (1): equality shows the arrays are the same, not which way they point.
+
+## 5 Limits of the verdict
+Anatomical plausibility supports the *direction* of each axis, but it is **not proof**, and it says nothing about
+exact voxel correspondence: an off-by-one shift or a sub-voxel resampling would be invisible to it. Because the masks
+are computed on the delivered array in its own index order, the remaining orientation risk is a wrong axis
+*direction*, which would mean the network sees mirrored anatomy at test time. Under the corrected, conservative
+statistic that risk is about 2.5 × 10⁻³ for LR, and larger if errors are correlated.
+
+Verdict: **PROVISIONAL**. The original approval (`APPROVAL-G3`) was given on the mislabelled statistic, so proceeding
+needs a new, explicit student decision (`APPROVAL-G3-V2`) taken with the corrected numbers, plus the instructor's
+confirmation of the convention.
