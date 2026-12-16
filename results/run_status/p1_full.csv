@@ -1,0 +1,6 @@
+section,title,phase,status,detail,duration_s
+2.1,Environment record and MPS operator smoke test,1,EXECUTED,,1.8
+3,"Dataset discovery, metadata and hidden inventory (G0)",1,EXECUTED,,18.1
+4-5,"CT reconstruction and RTSTRUCT rasterisation (G1, G2)",2,SKIPPED,phase 2 > PHASE_LIMIT 1,0.0
+6,Geometry verification and hidden-test orientation (G3),3,SKIPPED,phase 3 > PHASE_LIMIT 1,0.0
+7,EDA and visual QC,3,SKIPPED,phase 3 > PHASE_LIMIT 1,0.0

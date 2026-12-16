@@ -1,0 +1,43 @@
+{
+  "canonical_codes": "LAS",
+  "verdict": "PROVISIONAL",
+  "p_majority_wrong": {
+    "axis0=L": {
+      "votes": "9/10",
+      "rule_error": 0.083,
+      "p_majority_wrong": 1.7927119700772942e-09
+    },
+    "axis1=A": {
+      "votes": "10/10",
+      "rule_error": 0.017,
+      "p_majority_wrong": 1.6538171687920716e-18
+    },
+    "axis2=S": {
+      "votes": "10/10",
+      "rule_error": 0.067,
+      "p_majority_wrong": 1.7341529915832575e-12
+    }
+  },
+  "rule_accuracy_lctsc": {
+    "LR/AP axis (body width)": [
+      60,
+      60
+    ],
+    "AP sign (bone posterior)": [
+      59,
+      60
+    ],
+    "LR sign (heart left) [primary]": [
+      55,
+      60
+    ],
+    "LR sign (right lung larger) [auxiliary]": [
+      45,
+      60
+    ],
+    "SI sign (lung centroid toward base)": [
+      56,
+      60
+    ]
+  }
+}

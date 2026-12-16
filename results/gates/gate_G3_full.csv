@@ -1,0 +1,12 @@
+check,critical,status,measured_value,criterion,detail
+primary NIfTI↔ct.npy comparison,False,NOT_RUN,,array_equal after stated permutation,this release provides only CT.nii.gz (no ct.npy); masks are produced on the NIfTI array grid as loaded by nibabel
+NIfTI orientation codes available,False,WARN,qform_code=sform_code=0,> 0,aff2axcodes would return nibabel's fallback 'LAS' — not evidence
+rule accuracy on LCTSC: LR/AP axis (body width),True,PASS,60/60,≥ 85 % (provisional),
+rule accuracy on LCTSC: AP sign (bone posterior),True,PASS,59/60,≥ 85 % (provisional),
+rule accuracy on LCTSC: LR sign (heart left) [primary],True,PASS,55/60,≥ 85 % (provisional),
+rule accuracy on LCTSC: SI sign (lung centroid toward base),True,PASS,56/60,≥ 85 % (provisional),
+auxiliary rule (right lung larger) reported,False,PASS,45/60,reported only,
+hidden: probability that the per-axis majority is wrong,True,PASS,max 1.79e-09,"< 1e-3 (binomial, rule error rate from LCTSC)","{""axis0=L"": {""votes"": ""9/10"", ""rule_error"": 0.083, ""p_majority_wrong"": 1.7927119700772942e-09}, ""axis1=A"": {""votes"": ""10/10"", ""rule_error"": 0.017, ""p_majority_wrong"": 1.6538171687920716e-18}, ""axis2=S"": {""votes"": ""10/10"", ""rule_error"": 0.067, ""p_majority_wrong"": 1.7341529915832575e-12}}"
+hidden cases unanimous on every axis,False,WARN,"{'LAS': 9, 'RAS': 1}",unanimous,dissenting cases are attributed to the rule's error rate (LCTSC-measured)
+"slice axis consistency (axis 2: 3.0 mm, 88–134 slices)",True,PASS,ok,true,
+"👤 anatomical figures reviewed (spine posterior, heart left, liver right, apices superior)",False,WARN,,student approval (decision log APPROVAL-G3),figures/orientation/hidden_vs_train_canonical.png

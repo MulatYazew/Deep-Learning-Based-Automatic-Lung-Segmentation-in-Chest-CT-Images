@@ -1,0 +1,14 @@
+check,critical,status,measured_value,criterion,detail
+"exactly one Lung_L and one Lung_R, both non-empty",True,PASS,min voxels L=100128 R=223407,> 0 (ROI matcher raises otherwise),
+vertex→boundary median not > 1 voxel,True,PASS,max 0.375 vox,≤ 1 voxel (critical),
+vertex→boundary median ≤ 0.5 voxel (target),False,PASS,max 0.375 vox,≤ 0.5 (target),
+vertex→boundary p95 ≤ 1.0 voxel (target),False,PASS,max 0.515 vox,≤ 1.0 (target),
+left/right via affine: Lung_L centroid has larger LPS-x,True,PASS,60/60,all,
+mean lung HU plausible,False,WARN,"range [-847, -587]; max frac>−300 HU 0.122","(-900, -650) (provisional)","outliers: LCTSC-Test-S2-101,LCTSC-Test-S2-104,LCTSC-Test-S2-203,LCTSC-Test-S3-101,LCTSC-Test-S3-201,LCTSC-Test-S3-203,LCTSC-Train-S2-005"
+lung volume plausible (never an exclusion rule),False,PASS,"range [1.77, 7.56] L","(1.5, 8.0) L",outliers: 
+contour vertices inside the CT FOV,False,PASS,max fraction 0.0000,0,
+no overlapping non-nested contours,False,PASS,total 0,0,patients: 
+only CLOSED_PLANAR lung contours,False,PASS,CLOSED_PLANAR,CLOSED_PLANAR only,
+26-connected components of the lung union reported,False,PASS,range 1–19,reported,
+rt_utils comparison,False,NOT_RUN,,≥5 patients,rt-utils not installed (deadline triage); correctness rests on the physical checks above
+👤 QC gallery reviewed by the student,False,NOT_RUN,,approval,gallery produced in §7; approval recorded in the decision log

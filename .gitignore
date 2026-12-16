@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+dataset/
+
+# --- Project data and artefacts (never commit patient data, predictions, checkpoints) ---
+data/
+work/
+docs/course/
+.venv/
+*.pt
+*.npy
+*.npz
+*.nii
+*.nii.gz
+*.dcm

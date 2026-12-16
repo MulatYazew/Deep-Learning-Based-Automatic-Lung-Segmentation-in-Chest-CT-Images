@@ -1,0 +1,93 @@
+Assignment
+Objective
+Train a neural network from scratch to segment the lungs in chest CT images from the Lung CT Segmentation Challenge (LCTSC) dataset. The goal is to obtain accurate binary lung masks on a hidden test set, evaluated with the Dice Similarity Coefficient (DSC).
+
+In this challenge, from scratch means that the model must be trained with randomly initialized weights. Transfer learning and pretrained encoders are not allowed.
+
+Scientific and Clinical Motivation
+Lung segmentation is a basic operation in thoracic image analysis. It is often used before radiotherapy planning, nodule analysis, image registration, and quantitative CT measurements. The task is also a useful example of how imaging physics affects machine learning: voxel spacing, Hounsfield-unit intensity windows, slice thickness, field of view, and annotation conventions all influence the input representation and the expected mask.
+
+Dataset
+Source: TCIA - Lung CT Segmentation Challenge
+Data type: thoracic CT scans in DICOM format with manual organ contours.
+Target structure: the union of the provided left and right lung annotations, converted to one binary foreground mask.
+Task
+Input: chest CT slices or 3D volumes.
+Output: one complete binary lung mask per patient, on the exact grid of the delivered CT array.
+Foreground label: lung voxels/pixels should be encoded as 1 and background as 0.
+Inference and Output Contract
+You may use a 2D, 2.5D, or 3D model internally. For each patient, return one complete binary mask on the grid of the delivered ct.npy array. Here, original grid means that delivered array, not the cropped 64 × 64 × 64 training example or a different reconstruction of the raw DICOM series.
+
+Keep exactly the CT array's shape, axis order, slice order, and voxel correspondence. Shape equality alone does not establish alignment.
+Encode the union of the left and right lung targets as 1, and background as 0; retain the provided annotation convention.
+Submit a finite binary NumPy array, preferably uint8, with no extra batch or channel axis. A soft score map is not the submitted mask.
+Use the same documented CT intensity preprocessing at training, validation, and inference. Inference must use CT alone, without reference masks or manual corrections based on hidden labels.
+A NumPy .npy array stores shape and dtype, but does not itself specify voxel spacing, anatomical axis directions, origin, or intensity units. Read the test release's accompanying metadata before choosing physical resampling or an HU window. Do not infer those properties from array shape or copy the cropped training examples' 5 mm spacing. If this information is absent, obtain clarification from the instructor; retain the delivered index grid.
+
+Restore the delivered grid before saving
+Record every reorientation, resampling, crop, and padding operation for each input case.
+Predict a soft foreground score on the model grid.
+Remove padding, place the prediction back into the recorded crop location, and undo grid changes using the saved coordinate mappings.
+Interpolate soft scores continuously, then threshold on the delivered grid. If transforming an already categorical mask, use nearest-neighbor interpolation.
+Use an explicit background value outside a predicted crop. A crop that removes lung anatomy cannot be repaired by an inverse transform.
+See Lecture 8's physical_resampling.ipynb for a synthetic example. A sigmoid score lies in [0, 1], but is not automatically a calibrated probability or a measure of clinical reliability [2]. Use a documented threshold (0.5 is a starting point), choose any changes using validation cases, and freeze the threshold and postprocessing before the hidden test.
+
+Patient Independence and Validation
+Split by source patient before generating slices, patches, or augmentations. All representations of a patient belong to the same partition.
+The NIfTI copies in Lectures 8, 9, and 11 are the same 60 LCTSC cases. They are not additional independent training or validation patients.
+Use the challenge's designated training cases. Public LCTSC labels, including directories named Test, are not permission to train on a case assigned to this challenge's hidden test.
+Check the supplied challenge split/source-case information for overlap. If anonymous test inputs have no source-case mapping, ask the instructor to verify disjointness; it cannot be established from array shape.
+Use validation patients to select the model, preprocessing, threshold, and postprocessing; then freeze these choices for hidden-test inference.
+Record the patient split, random seed, and chosen checkpoint so the validation result can be reproduced. Do not use hidden-test feedback to tune the pipeline.
+Rules and Constraints
+No transfer learning: pretrained weights or pretrained encoders are not permitted.
+No external training data: use only the LCTSC data provided for the challenge.
+Data augmentation is allowed: use only transformations that preserve the physical meaning of the CT image and mask.
+Standard ML libraries are allowed: for example PyTorch, TensorFlow/Keras, MONAI, NumPy, SciPy, and scikit-image.
+Practical Tips
+Build a NumPy training dataset from the original CT images and masks. You may start from the preprocessing notebook in the course GitHub repository .
+Pay attention to voxel spacing and image size. Any crop or resampling should use documented geometry and an input-only rule that can also run on unlabeled CT. Retain the mappings needed to restore the delivered grid.
+Use an efficient data-loading class, such as a PyTorch Dataset or Keras Sequence, so that large arrays are loaded only when needed. This also makes data augmentation easier to control.
+Train a U-Net or another appropriate segmentation architecture. The CT image array is the input X; the lung mask is the target Y.
+After training, save the model and write a reproducible inference function that generates masks for every patient in the hidden test set npy or hidden_test_set_nifti.
+Learning Goals
+Convert medical-imaging data into arrays suitable for supervised learning.
+Handle CT-specific preprocessing choices such as Hounsfield-unit scaling, resampling, and cropping.
+Train and validate a segmentation model without pretrained weights.
+Use augmentation and regularization without breaking the image-mask geometry.
+Evaluate segmentation quality with Dice score and visual inspection.
+Submission and Oral Presentation
+Predicted masks for the hidden test set
+Download the hidden test set hidden test set npy , hidden_test_set_nifti.
+The test set contains one folder per patient, each with a ct.npy file.
+For each patient, generate a binary lung mask with exactly the same shape, axis order, and voxel correspondence as ct.npy.
+Save the predicted mask in the corresponding patient folder as a NumPy file. Recommended filename: lung_mask.npy. Preserve patient folder names and leave ct.npy unchanged.
+Before sharing, reload every saved mask and check that each patient has one output with the correct shape and only values 0 and 1.
+Share the folder containing all patient directories and predicted masks with ian.postuma@unipv.it.
+Brief oral presentation
+Prepare a presentation of approximately 10 minutes.
+Explain the preprocessing pipeline, including any resampling, cropping, normalization, or windowing.
+Describe the neural-network architecture and the main training choices.
+Report the patient split, checkpoint selection, per-patient Dice with its mean and spread, and the fixed inference threshold.
+Show representative CT slices with predicted masks, including at least one successful case and one difficult or imperfect case.
+Explain any data augmentation and why it is physically reasonable for CT lung segmentation.
+Conclude with the main limitations of your approach and one possible improvement.
+A good 10-minute structure is: problem and data, preprocessing, model, training and validation, results, and limitations. Keep the presentation concise and focus on the decisions that most affected segmentation quality.
+
+Evaluation Metric
+Compute Dice once per patient's complete binary volume on the delivered grid, after restoring all slices or patches. For prediction P and reference G:
+
+DSC = 2 |P ∩ G| / (|P| + |G|) = 2 TP / (2 TP + FP + FN).
+
+The final score is the arithmetic mean of these patient Dice scores, giving each patient equal weight. Do not average slice Dice or pool all patients' voxels into one Dice score. For an empty prediction and nonempty reference (or the reverse), Dice is 0; for two empty masks, use 1. These binary scoring rules use no smoothing term and differ from the soft Dice training loss.
+
+Worked example: patient A has 100 foreground voxels and is segmented perfectly; patient B has 10 foreground voxels and is missed completely. Their Dice scores are 1 and 0, so the mean is 0.5. Pooling the same voxels would give 200 / 210 ≈ 0.952 and conceal the failed small case.
+
+In validation, inspect the per-patient scores and their spread as well as the mean. Review aligned CT/reference/prediction overlays, including a difficult case. Dice measures overlap; it does not establish boundary accuracy, probability calibration, or clinical safety [2, 3]. Hidden reference masks are used by the evaluator, not by the submitted inference pipeline.
+
+Reference
+[1] Yang, J., Sharp, G., Veeraraghavan, H., Van Elmpt, W., Dekker, A., Lustberg, T., & Gooding, M. (2017). Data from Lung CT Segmentation Challenge (LCTSC) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08
+
+[2] Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q. (2017). On Calibration of Modern Neural Networks. PMLR 70, 1321–1330. Paper. This classification study motivates checking calibration; it does not validate the present segmentation model.
+
+[3] Taha, A. A., & Hanbury, A. (2015). Metrics for evaluating 3D medical image segmentation: analysis, selection, and tool. BMC Medical Imaging 15, 29. Paper.

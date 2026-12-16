@@ -1,0 +1,5 @@
+section,title,phase,status,detail,duration_s
+2.1,Environment record and MPS operator smoke test,1,EXECUTED,,0.5
+3,"Dataset discovery, metadata and hidden inventory (G0)",1,EXECUTED,,10.9
+4-5,"CT reconstruction and RTSTRUCT rasterisation (G1, G2)",2,EXECUTED,,374.3
+6,Geometry verification and hidden-test orientation (G3),3,FAILED,GateFailure: gate G3 (full): critical FAIL in ['landmark rules validated on LCTSC (known orientation)'],147.3

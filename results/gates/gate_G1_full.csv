@@ -1,0 +1,7 @@
+check,critical,status,measured_value,criterion,detail
+regular slice stack,True,PASS,max 0.0000 mm,≤ 0.01 mm (provisional),
+"one orientation, frame of reference and series per CT",True,PASS,all 1,1,
+HU applied exactly once,True,PASS,max |Δ| 0 HU,≤ 0.5 HU,
+affine round trip (1000 random voxels),True,PASS,max 1.14e-13 vox,< 1e-6 voxel,
+affine reproduces every ImagePositionPatient,True,PASS,max 3.10e-05 mm,< 1e-3 mm,
+air outside the body ≈ −1000 HU,False,WARN,"range [-1000, -939] HU",−1000 ± 50 HU,outside-FOV padding (< −1024 HU) is clipped to −1024 in preprocess_ct; max fraction of voxels < −1024: 0.224

@@ -1,0 +1,12 @@
+check,critical,status,measured_value,criterion,detail
+"metadata: 60 patients, 1 CT + 1 RTSTRUCT in 1 study each",True,PASS,60 patients; structure ok=True,60 and all True,
+no duplicated series,True,PASS,0,0,
+DICOM present for every series,True,PASS,120/120,all series present,
+RTSTRUCT references its CT series and frame of reference,True,PASS,60/60,all,
+RTSTRUCT referenced SOP instances all present in CT,False,PASS,60/60,all,
+lung contours lie on CT slice planes,True,PASS,0.0001 mm,≤ 0.1 mm (provisional),
+usable patients (no exclusions),False,PASS,60/60,all usable; any exclusion needs approval,
+hidden inventory complete (every folder has a CT),False,PASS,10/10 with CT; missing=[],10/10,
+no hidden ID overlaps LCTSC,True,PASS,0,0,
+SHA-256 recorded and unchanged for every hidden CT,True,PASS,10 hashes,identical to first inventory,
+hidden NIfTI carries orientation codes (qform/sform),False,WARN,qform=[0] sform=[0],> 0,codes 0 → nibabel's fallback affine; orientation must come from anatomy (G3)
