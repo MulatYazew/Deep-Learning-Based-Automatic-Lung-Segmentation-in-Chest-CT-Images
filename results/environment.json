@@ -3,7 +3,7 @@
   "machine": "arm64",
   "chip": "Apple M4",
   "python": "3.14.2",
-  "python_executable": "/Users/mulatyazewchekol/Documents/AI4ST/Second Year/First-Semester/Physical Sensors and Systems for BioMedical Imaging/Semester_Project/Deep-Learning-Based-Automatic-Lung-Segmentation-in-Chest-CT-Images/.venv/bin/python3.14",
+  "python_executable": "/Users/mulatyazewchekol/Documents/AI4ST/Second Year/First-Semester/Physical Sensors and Systems for BioMedical Imaging/Semester_Project/Deep-Learning-Based-Automatic-Lung-Segmentation-in-Chest-CT-Images/.venv/bin/python",
   "torch": "2.15.0",
   "mps_built": true,
   "mps_available": true,
@@ -24,7 +24,7 @@
     "jupytext": "1.19.8",
     "pytest": "9.2.0"
   },
-  "git_commit": "60fac0acb10d12dfea5a79ed80da6b43a44629af",
+  "git_commit": "46ce08b0f0051967b8c87eb756eab6866b219ff1",
   "module_hashes": {
     "src/__init__.py": "57d05b39ca8323932b05cabbc7480d95e7dfdb0f4b1ad74461f3a56c1c950d89",
     "src/augmentation.py": "9d875f8b372cbda2b21a4f7e91919e6c666d2d81c32a9230a991c03edc4a2b2e",

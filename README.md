@@ -5,7 +5,9 @@
 ![Tests](https://img.shields.io/badge/tests-121%20passed-0A9EDC)
 ![Licence](https://img.shields.io/badge/licence-Apache%202.0-blue)
 
-Exam project for *AI for Experimental and Applied Physics*, University of Pavia (laboratory supervisor I. Postuma).
+Semester project for *Physical Sensors and Systems for Biomedical Imaging*, Artificial Intelligence for Science and
+Technology, a joint programme of the University of Milano-Bicocca and the University of Pavia (laboratory supervisor
+I. Postuma). Author: Mulat Yazew Chekol.
 A residual 3D U-Net is trained from random initialisation on the LCTSC data set to segment both lungs. It writes a
 binary `lung_mask.npy` for each of ten hidden test CTs, on exactly the grid on which they were delivered.
 

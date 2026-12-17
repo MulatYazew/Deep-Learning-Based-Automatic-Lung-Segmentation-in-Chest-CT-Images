@@ -117,8 +117,6 @@ are not bit-deterministic.
   duplicate search rules out identical scans only.
 - The missing `LUNG1-007/ct.npy`.
 
-These questions are in the draft email to the instructor (`results/presentation/email_to_instructor_DRAFT.md`).
-
 ## References
 
 - Aerts, H. J. W. L. et al. (2014). Decoding tumour phenotype by noninvasive imaging using a quantitative radiomics

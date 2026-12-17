@@ -1,134 +1,68 @@
-# Presentation outline — 11 slides, 10 minutes
+# Presentation outline
 
-The numbers come from this project's files (paths given on each slide). A ⟨PENDING …⟩ slot is filled only from the
-named table once training and the validation have run. It is never estimated.
+Slides: `results/presentation/lung_segmentation_presentation.pptx` (12 slides, about 8 min 55 s at the timings below). The order follows the assignment: problem and data, preprocessing, model, training and validation, results, limitations. Every number on the slides comes from a file in `results/`; each slide names its sources. The text under each heading is the slide's speaker note.
 
-| # | Slide | Time |
-|---|---|---|
-| 1 | Problem & data | 0:45 |
-| 2 | CT physics & HU | 0:50 |
-| 3 | Geometry & alignment | 1:15 |
-| 4 | Hidden-test orientation | 1:00 |
-| 5 | Preprocessing & resolution ceiling | 1:00 |
-| 6 | Model & hardware | 1:00 |
-| 7 | Training & validation protocol | 0:50 |
-| 8 | Results | 1:00 |
-| 9 | Qualitative analysis & augmentation rationale | 0:50 |
-| 10 | Limitations | 0:40 |
-| 11 | Improvement & software design | 0:30 |
+| # | Slide | Time | Assignment point covered |
+|---|---|---|---|
+| 1 | Automatic lung segmentation in chest CT with a 3D U-Net | 0:20 |  |
+| 2 | Problem and data: a patient-level split | 0:45 | problem, data, patient split |
+| 3 | Preprocessing: one function, physical units | 1:05 | resampling, cropping, normalisation, windowing |
+| 4 | Geometry checked before learning | 0:45 |  |
+| 5 | Model: a residual 3D U-Net sized by a benchmark | 0:45 | architecture |
+| 6 | Training choices and checkpoint selection | 0:50 | training choices, checkpoint selection |
+| 7 | Augmentation: only what a scanner can produce | 0:45 | augmentation and its physical reasons |
+| 8 | Per-patient validation Dice: 0.9745 ± 0.0160 | 0:55 | per-patient Dice, mean and spread |
+| 9 | A fixed threshold, chosen by a rule set in advance | 0:35 | fixed inference threshold |
+| 10 | A successful case and a difficult case | 1:00 | successful and difficult case |
+| 11 | Hidden test: 10 / 10 masks delivered and checked | 0:30 |  |
+| 12 | Limitations and one improvement | 0:40 | limitations and one improvement |
 
 ---
 
-## 1 Problem & data (0:45)
-- **Task:** 3D segmentation of `Lung_L ∪ Lung_R` in chest CT. The network is a residual 3D U-Net trained **from
-  random initialisation**, on LCTSC data only.
-- **Data:**
-  - LCTSC: 60 patients, 3 institutions (20 each), 1 CT + 1 RTSTRUCT per patient. Designated split: 36
-    `LCTSC-Train-*` for training, 24 `LCTSC-Test-*` for validation. Slice spacing 2.0–3.0 mm; in-plane
-    0.98–1.37 mm; 103–279 slices.
-  - Hidden test: 10 NSCLC-Radiomics CTs (`LUNG1-001…010`, 88–134 slices of 3 mm). Different institution and
-    disease, so this is a domain shift.
-- **Metric:** 3D Dice once per patient on the delivered grid, then the mean over patients. In the worked example,
-  per-patient Dice of 1 and 0 average to 0.5, whereas pooling voxels gives ≈ 0.952 and hides the failure.
-- *Speaker note:* "A geometric error ruins the score even with a perfect network, so I verified geometry before
-  learning."
+## 1  Automatic lung segmentation in chest CT with a 3D U-Net (0:20)
 
-## 2 CT physics & HU (0:50)
-- **HU = slope·SV + intercept.** Applied once, in float32; the measured max |Δ| vs pydicom's LUT is 0 HU (CT-reconstruction check).
-- **Window [−1000, 400] HU → [0, 1]**, a fixed physical scale (Lab L10). Windowing ≠ normalisation (Lab L08).
-- **Clip to [−1024, 1000]** = the exact range of the hidden release (D-HUCLIP).
-- Figure: `figures/01_data/two_windows.png`, `figures/01_data/hu_hist_lung_per_site.png`.
-- *Speaker note:* why not z-score per volume → HU is calibrated; z-scoring would remove physical meaning.
+I trained a residual 3D U-Net from scratch to segment both lungs in chest CT and delivered one mask for each of the ten hidden test CTs. Headline: a mean per-patient validation Dice of 0.9745, at a threshold of 0.5 that was fixed before the hidden test was touched.
 
-## 3 Geometry & alignment (1:15)
-- **Slice order** by $t_k=\mathbf n\cdot\mathbf p_k$ (Lab L01), not by file name. The affine round trip is
-  1.1 × 10⁻¹³ voxels; the IPP reproduction error is 3 × 10⁻⁵ mm (CT-reconstruction check).
-- **Rasterisation:** vertices → $A^{-1}$; even–odd fill. Vertex→boundary median ≤ 0.375 voxel and p95 ≤ 0.515 voxel;
-  L/R via the affine correct 60/60 (mask-rasterisation check).
-- **rt_utils** agrees with our masks (Dice 0.993–0.997 on 5 patients) only in the same slice order; reversing the
-  order gives 0.55–0.69. Agreement is not proof: the physical checks are.
-- **Equal shape ≠ alignment:** flipping the mask of `LCTSC-Test-S1-101` keeps its shape but gives Dice 0.659 (S–I flip) and
-  0.732 (L–R flip).
-- Figure: `figures/01_data/qc_gallery_01.png`.
+## 2  Problem and data: a patient-level split (0:45)
 
-## 4 Hidden-test orientation (1:00)
-- The NIfTI has `qform = sform = 0`, so the header holds no orientation. nibabel's "LAS" is just a fallback.
-- **Anatomical rules validated on 60 LCTSC CTs:** LR axis 60/60; posterior bone 59/60; heart left 55/60; lung centroid
-  inferior 56/60.
-- **Hidden votes:** LAS 9/10 (LR), 10/10 (AP, SI). **Corrected:** P(majority wrong) = P(X ≥ 6), X ~ Bin(10, p):
-  LR 5.2 × 10⁻⁵ at p̂, **2.5 × 10⁻³** at the 95 % upper bound of p, above the pre-set 10⁻³. The old 1.8 × 10⁻⁹ was
-  P(X ≥ 9), mislabelled. The threshold is kept; the check reports a warning, not a stop, because voxels cannot be misaligned (below).
-  Independence is doubtful (LUNG1-009: hilar mass mistaken for heart).
-- **Voxel correspondence by equality:** delivered `ct.npy` = NIfTI array under the identity, and only the identity, of
-  48 transforms; `pixdim.npy` = zooms (9/9 cases with both releases). Hidden arrays are never
-  re-indexed, so a vote cannot misalign voxels. A wrong *direction* would mirror the anatomy the network sees.
-- The first attempt failed the check (right-lung-larger rule, 45/60). It was replaced and documented (D-G3-ATTEMPT1).
-- Figure: `figures/02_geometry/hidden_vs_train_canonical.png`. Report: `results/orientation_decision.md`.
+The task is a 3D segmentation of the union of left and right lung. LCTSC has 60 planning CTs from three institutions with expert contours. I used the designated split, by patient: the 36 LCTSC-Train patients train the network, the 24 LCTSC-Test patients, eight per site, validate it and select checkpoint and threshold. No patient appears in two sets. The test set is ten NSCLC-Radiomics CTs, a lung-cancer cohort and therefore a domain shift. The score is Dice computed once per patient on the delivered grid and then averaged, so one failed patient cannot hide in a voxel pool. The plot on the right shows the variation the model must handle: lung volumes from 2 to 7.5 litres and slice spacing from 1.25 to 3 millimetres.
 
-## 5 Preprocessing & resolution ceiling (1:00)
-- **Pipeline** (`preprocess_ct`): reorient → clip → body crop (+10 mm) → resample to ≈ 2×2×3 mm (centre-aligned,
-  explicit shape) → window → pad. **One function** for training, validation and inference.
-- **Training targets:** nearest-neighbour resampling of the reference mask, as the assignment prescribes.
-- **Round trip** on the 36 training patients: mean **0.9866** (min 0.9820) with nearest-neighbour targets, the
-  resolution ceiling of this grid; linear+threshold targets would give 0.9879 (min 0.9845). Both are WARN against the
-  0.99 target; the cause is partial volume only. Centroid shift ≤ 0.58 mm; phantom identity exact.
-- **Crop safety:** 0 lung voxels cut in 60 patients. **Training path = inference path:** max |Δ| = 0.
-- Figure: `figures/03_preprocessing/resolution_ceiling.png`, `figures/03_preprocessing/roundtrip_worst3.png`.
+## 3  Preprocessing: one function, physical units (1:05)
 
-## 6 Model & hardware (1:00)
-- **Architecture:** residual 3D U-Net, 4 levels, InstanceNorm; width, patch and batch chosen by a rule fixed in
-  advance from the MPS benchmark ⟨PENDING `results/tables/selected_config_full.json`⟩.
-- **MPS benchmark** (Apple M4): the largest field of view within the memory headroom that still allows enough
-  training patches in the 6 h budget ⟨PENDING `results/tables/mps_benchmark.csv`⟩.
-- **Overfit test:** can one patient be fitted? Learnability, not generalisation ⟨PENDING `results/tables/overfit_full.csv`⟩.
-- Figure: `figures/05_model/mps_benchmark.png`, `figures/05_model/overfit_overlay.png`.
+One function, preprocess_ct, is used for training, validation and inference. First, clipping to minus 1024 to 1000 HU, which is exactly the value range of the hidden release. Then a crop to the body plus 10 millimetres, which removes the table and air; it never cuts a lung voxel in 60 patients. Then resampling to about 2 by 2 by 3 millimetres, linear for the CT and nearest neighbour for the training masks, as the assignment prescribes. Then the lung window, minus 1000 to 400 HU mapped to zero to one. This is the normalisation: a fixed physical scale, not a per-volume z-score, which would depend on how much air and table is in the scan. Finally padding to a multiple of 16 for the four poolings. The geometry of every step is recorded and inverted exactly, so predictions come back to the delivered grid. Taking a perfect mask through this grid and back costs 1.3 percent Dice: 0.9866 on average. That is the price of the 2 millimetre grid, which I chose to fit training into the time budget.
 
-## 7 Training & validation protocol (0:50)
-- **Split** (designated): 36 `LCTSC-Train-*` patients train; 24 `LCTSC-Test-*` patients (8 per site) validate; the
-  10 hidden CTs are the test set.
-- **Loss:** 0.5(1 − soft Dice) + 0.5 BCE. **Optimiser:** AdamW 1e-3, warm-up + cosine, 200 iterations per epoch,
-  epochs from the training plan ⟨PENDING `results/tables/training_plan_full.json`⟩.
-- **Trained from scratch with the final code;** each checkpoint stores the hashes of the code that trained it.
-- **Time:** measured wall clock vs the 6 h budget ⟨PENDING `results/tables/training_time_full.json`⟩; an overrun is
-  reported as a warning, not hidden.
-- **Selection:** mean validation Dice only. Threshold and post-processing are frozen on validation before the hidden
-  test.
-- Figure: `figures/06_training/learning_curves.png` ⟨PENDING⟩.
+## 4  Geometry checked before learning (0:45)
 
-## 8 Results (1:00)
-- **Validation (n = 24):** mean ± SD, median, 95 % patient-bootstrap CI, per-site breakdown, HD95
-  ⟨PENDING `results/tables/validation_summary_full.csv`⟩. Optimistic, because the same patients chose checkpoint,
-  threshold and post-processing.
-- **Resolution ceiling:** round-trip Dice 0.987 (min 0.982) at 2 × 2 × 3 mm; an experiment on reference masks, not a
-  strict bound; gap to validation ⟨PENDING `results/tables/headline_results.csv`⟩.
-- **Post-processing:** none / keep_2 / size_filter, decided by a rule pre-registered before evaluation (D-POST-PREREG)
-  ⟨PENDING selected rule⟩.
-- **Hidden test:** sanity statistics only (volumes, components, overlays); its Dice is computed by the evaluator.
-- Figures: `figures/07_validation/validation_dice_strip.png`.
+A geometric error ruins the score even with a perfect network, so geometry was verified before any training. Slices are ordered along the slice normal, the index-to-patient affine round trip is exact, and the left lung lands on the left in all 60 patients. Flipping a correct mask keeps its shape but drops the Dice to 0.66 or 0.73: an array with the right shape is not therefore aligned. For the hidden test, the header carries no orientation. I proved that the delivered arrays equal the NIfTI arrays under the identity, so they are never re-indexed and voxels cannot be misaligned. The axis directions come from anatomical rules validated on LCTSC; the residual risk is reported as a warning.
 
-## 9 Qualitative analysis & augmentation rationale (0:50)
-- Best, median and worst validation cases, with FP/FN maps. Failure modes classified with the Lab L11 list
-  ⟨PENDING `figures/07_validation/validation_best_median_worst.png`⟩.
-- **Augmentation:**
-  - rotation ±10°/±5° in mm space, scaling 0.9–1.1, noise ≤ 15 HU, contrast ±10 %, offset ±20 HU;
-  - **no L/R mirroring** (it would create situs inversus).
-  - Note: the gallery shows the raw canonical array, not the radiological display.
-- Calibration: ECE ⟨PENDING⟩. A sigmoid score is not a probability by default (Guo et al. 2017).
+## 5  Model: a residual 3D U-Net sized by a benchmark (0:45)
 
-## 10 Limitations (0:40)
-- 36 training patients; the 24 validation patients also select the model, so validation is optimistic and no
-  labelled patient is held out beyond it.
-- Domain shift to NSCLC (tumours, atelectasis); possibly a different contour convention.
-- Axis directions from validated anatomy (no header codes); voxel correspondence from `ct.npy` equality. `LUNG1-007`
-  has no `ct.npy` (predicted from NIfTI, flagged; question to the instructor).
-- Resolution ceiling ≈ 0.987 at 2 mm in-plane; MPS non-determinism; retraining ablations not run; no clinical
-  validation.
+The network is a four-level residual 3D U-Net with 1.4 million parameters, trained from random initialisation. Each block is two 3 by 3 by 3 convolutions with instance normalisation and leaky ReLU plus a residual shortcut; instance normalisation because the batch has only two patches. Skip connections carry the fine boundary detail that a lung mask needs. Patch, batch and width were not guessed: I benchmarked nine configurations on the Apple M4 and applied a rule fixed in advance. Memory under the headroom, at least 12 thousand training patches within the 6 hour budget, then the largest physical field of view. That gave batch 2 of 96 by 96 by 48 voxels, about 19 by 19 by 14 centimetres, enough to see both lungs' context.
 
-## 11 Improvement & software design (0:30)
-- **Improvement:** beat the resolution ceiling with 1.5 mm in-plane spacing or **soft (un-thresholded, linearly
-  resampled) training targets** that teach partial-volume boundaries; then cross-validation over the 60 labelled
-  patients, so every patient serves for both training and an independent check.
-- **Software:**
-  - `src/` package with 15 modules and one central notebook that only calls functions; 121 unit tests.
-  - Nine named quality checks and an append-only decision log.
-  - Fully automatic run: the frozen recipe is validated against pre-stated criteria before hidden-test inference.
+## 6  Training choices and checkpoint selection (0:50)
+
+The loss is half soft Dice and half binary cross-entropy: Dice directly targets the overlap metric, cross-entropy gives stable voxel-wise gradients early on. AdamW at 1e-3 with a 300-iteration warm-up and cosine decay. Half of the patches are centred on lung, so the network sees enough boundary. Training ran 43 epochs of 200 iterations, 8600 iterations, in a measured 5.0 hours, inside the 6 hour budget. Every second epoch the model is evaluated on the full validation volumes; the checkpoint with the best mean validation Dice is kept, which was epoch 31. The mean validation Dice reaches 0.96 after 1200 iterations; the minimum over patients, in orange, is much noisier, which is why I report the spread and not only the mean.
+
+## 7  Augmentation: only what a scanner can produce (0:45)
+
+Augmentation should only create images that a CT scanner could really produce. Small rotations, at most 10 degrees about the body axis and 5 about the others, model patient positioning on the table; they are defined in millimetres, so they stay rigid despite anisotropic voxels. Scaling by 0.9 to 1.1 models different body sizes. Contrast and offset changes of a few percent and 20 HU model scanner calibration; noise up to 15 HU and mild blur model dose and reconstruction kernel. The mask follows the image with nearest neighbour, so it stays binary. What I did not do matters as much: no left-right mirroring, because the heart is on the left, and a mirrored chest would be situs inversus, an anatomy the test set does not contain. And no arbitrary intensity remapping, because HU are physical.
+
+## 8  Per-patient validation Dice: 0.9745 ± 0.0160 (0:55)
+
+On the 24 validation patients the mean Dice is 0.9745 with a standard deviation of 0.016; the bootstrap 95 percent interval of the mean is 0.968 to 0.980; the median is 0.9755; the worst patient is at 0.925. The median HD95 is 2.5 millimetres. Every dot is one patient. Site 1 is almost at the level of the grid round trip, site 2 is clearly harder. The threshold is 0.5, fixed before the hidden test. These numbers are optimistic, because the same patients chose the checkpoint and the threshold; the unbiased number is the evaluator's Dice on the hidden test.
+
+## 9  A fixed threshold, chosen by a rule set in advance (0:35)
+
+The threshold and the post-processing were chosen by a rule written down before any of these scores existed. The threshold stays at 0.5 unless another value gains more than 0.002 in mean Dice; none did, so 0.5 is fixed. For post-processing, size_filter is preferred unless keep_2 is better by at least 0.002, because keeping only two components could delete a lung split in two by a tumour. The difference was 0.0016, so size_filter. The scores are also well calibrated, with an expected calibration error of 0.0012.
+
+## 10  A successful case and a difficult case (1:00)
+
+Both rows are validation patients with the final recipe: reference in green, prediction in purple, false positives in orange, false negatives in blue. Top, the success: S3-202, Dice 0.992. The contours coincide; the only differences are single voxels along the boundary and at the hilar vessels. Bottom, the difficult case: S2-204, Dice 0.928, the worst patient. Two error types. First, missed lung at the bases above the diaphragm, in blue, where partial volume makes the boundary ambiguous; also errors around the hilum. Second, a false positive in the air outside the body, at the edge of the field of view next to the arm, in orange. It is larger than one percent of the predicted volume, so size_filter keeps it, and it pushes HD95 to 128 millimetres. keep_2 would have removed it, but I did not change the rule after seeing this case.
+
+## 11  Hidden test: 10 / 10 masks delivered and checked (0:30)
+
+Only after the recipe was frozen and validated did the pipeline touch the hidden test. All ten masks pass the submission check: shape equal to the delivered CT, uint8, values zero and one, none empty, and both hidden releases unchanged. Re-predicting two cases reproduces them bit for bit. Without labels I can only check plausibility: lung volumes from 2.6 to 6.4 litres, inside the training range. The Dice is computed by the evaluator.
+
+## 12  Limitations and one improvement (0:40)
+
+The main limitations: only 36 training patients; a validation score that is optimistic because the same patients selected the model; a domain shift to a lung-cancer test set, where tumours and effusions look unlike LCTSC; hidden-test axis directions that rest on anatomy; and of course no clinical validation. The one improvement I would make first is the grid. A perfect mask already loses 1.3 percent Dice on the 2 by 2 by 3 millimetre grid, which is about the same size as the remaining gap between my validation score and that round trip. Training on a 1.5 millimetre in-plane grid, or with soft, linearly resampled targets, attacks that loss directly. Thank you.
