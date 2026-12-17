@@ -245,5 +245,8 @@ results/standalone/
 
 # deliverable (patient data and predictions) and smoke-run outputs
 results/submission/
-results/**/*_smoke*
+results/**/*_smoke.*
 results/run_status/*smoke*
+
+# hidden-test figures show hidden CTs with predicted masks: kept locally, not committed
+figures/09_hidden_test/

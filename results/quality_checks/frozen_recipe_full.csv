@@ -1,0 +1,10 @@
+# quality_check: "Frozen recipe validation"
+# run_id: "20261217-123326_full_p7"
+# git_commit: "60fac0acb10d12dfea5a79ed80da6b43a44629af"
+# written: "2026-12-17T19:14:41"
+# module_hashes: {"src/__init__.py": "57d05b39ca8323932b05cabbc7480d95e7dfdb0f4b1ad74461f3a56c1c950d89", "src/augmentation.py": "9d875f8b372cbda2b21a4f7e91919e6c666d2d81c32a9230a991c03edc4a2b2e", "src/data_analysis.py": "02929a408152f8d940ec5a93bff77893cdf1870bc28424c3df23328043cb81a4", "src/dataset.py": "77a9b98cf65b20fc4a9c27384904a774e80555e2fa1b093854a1822f25ae02c3", "src/dicom_reader.py": "381e0a4587bd6a0342367c27bb9ab8b951122971790516ba6fa4e0f33ba7bc21", "src/evaluation.py": "0e9019e03fc22a829460c7681b46e9269876ec9d9c145e8412fa64cde42c4e96", "src/geometry.py": "35d257f74805d96eb521881e43890bddf157c7b63ff74d4a213522b1f4e6d0da", "src/inference.py": "a517f58890756c341ac5f1f801255257efa82a9dfd8ae56bd786f842cca22c01", "src/losses.py": "8c051f9c63591bfca6d78b031dcd426e354cbeb15631bf37fb8c90a71ec6c427", "src/metrics.py": "adeee5993831462d3626c74be30f2b0f51dea299c1002f7622bdfc27b5d88eef", "src/model.py": "e8049a3ff3ba3e5b011f3e08febbef1d7a92c1339a55b8a20290d0082544274f", "src/preprocessing.py": "16c2bc1bb6f8af5cbb10df1ee23bbdec23e659ccb3625efc8986f59c6bb054bb", "src/rtstruct_reader.py": "dd98db9253fdf40c6e7a3f234525efe357c658e492f0ea9c9d189517e33d9f9c", "src/training.py": "8f5ae7f852219d87955f7de632afdd8646505bdb6eb7fa20e56e82cfd8c50cf8", "src/utils.py": "546fb37833953ebe7e34daf43fbcf4730613dfc7ccf1024eeeb785a3b0206f3c", "src/visualization.py": "3475ec3025918f9a04a8213cd446282ecc381d82307fef7772ac2ce6344bcf55", "config/config.py": "0a2d4086ee132dc788b3eedf30eee21e30de88345ea4eb90b92c111a874d09bb"}
+# tests: {"files": [], "returncode": 0, "tail": "121 passed in 2.79s", "passed": 121, "failed": 0, "skipped": 0, "errors": 0}
+check,critical,status,measured_value,criterion,detail
+frozen recipe passed the automatic validation,True,PASS,validated,validated,
+selection decisions cite validation evidence only,True,PASS,5,no test evidence,
+pytest tests/ (full suite),True,PASS,"121 passed, 0 failed, 0 skipped",0 failed,121 passed in 2.79s

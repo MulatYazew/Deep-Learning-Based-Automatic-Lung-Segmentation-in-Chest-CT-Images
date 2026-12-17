@@ -1,0 +1,829 @@
+{
+ "LUNG1-001": {
+  "source_record": {
+   "patient": "LUNG1-001",
+   "source": "npy",
+   "source_file": "dataset/hidden_test_dataset/LUNG1-001/ct.npy",
+   "source_sha256": "12496e6ba27d8969a911c709113424f2154efa48683fbfb3eee26c7bc40c5d3c",
+   "array_sha256": "9432ffbf853bbee0793feeadc19c77074eecc91b7d9a849c095bce4d3750efdd",
+   "shape": [
+    512,
+    512,
+    134
+   ],
+   "dtype": "float64",
+   "order": "F",
+   "spacing_mm": [
+    0.9765625,
+    0.9765625,
+    3.0
+   ],
+   "pixdim_file": "dataset/hidden_test_dataset/LUNG1-001/pixdim.npy",
+   "pixdim_sha256": "450b1e2f396cf94d4fa027946b1a4ec9ab6e217305f5eef46468e718111241f5"
+  },
+  "grid_mapping": {
+   "src_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "dst_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "orig_shape": [
+    512,
+    512,
+    134
+   ],
+   "canon_shape": [
+    512,
+    512,
+    134
+   ],
+   "spacing": [
+    0.9765625,
+    0.9765625,
+    3.0
+   ],
+   "crop_lo": [
+    42,
+    88,
+    0
+   ],
+   "crop_hi": [
+    483,
+    478,
+    134
+   ],
+   "zoom": [
+    2.0511627906976746,
+    2.0526315789473686,
+    1.0
+   ],
+   "resampled_shape": [
+    215,
+    190,
+    134
+   ],
+   "padded_shape": [
+    224,
+    192,
+    144
+   ]
+  },
+  "components_before_post": 10,
+  "components_after_post": 2,
+  "components_removed": 8,
+  "removed_volume_mL": 52.308082580566406
+ },
+ "LUNG1-002": {
+  "source_record": {
+   "patient": "LUNG1-002",
+   "source": "npy",
+   "source_file": "dataset/hidden_test_dataset/LUNG1-002/ct.npy",
+   "source_sha256": "9c5f84dacae30d8830c6b2aaf444f5f9030cf1819da12a1ebc8bced57ebafc36",
+   "array_sha256": "2f3921939f2576b6b4cc496b1fdabd2e14ffc7300f545301914838ade9941b74",
+   "shape": [
+    512,
+    512,
+    111
+   ],
+   "dtype": "float64",
+   "order": "F",
+   "spacing_mm": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "pixdim_file": "dataset/hidden_test_dataset/LUNG1-002/pixdim.npy",
+   "pixdim_sha256": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "grid_mapping": {
+   "src_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "dst_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "orig_shape": [
+    512,
+    512,
+    111
+   ],
+   "canon_shape": [
+    512,
+    512,
+    111
+   ],
+   "spacing": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "crop_lo": [
+    28,
+    123,
+    0
+   ],
+   "crop_hi": [
+    473,
+    400,
+    111
+   ],
+   "zoom": [
+    2.0506912442396312,
+    2.051851851851852,
+    1.0
+   ],
+   "resampled_shape": [
+    217,
+    135,
+    111
+   ],
+   "padded_shape": [
+    224,
+    144,
+    112
+   ]
+  },
+  "components_before_post": 4,
+  "components_after_post": 1,
+  "components_removed": 3,
+  "removed_volume_mL": 0.11167989256394578
+ },
+ "LUNG1-003": {
+  "source_record": {
+   "patient": "LUNG1-003",
+   "source": "npy",
+   "source_file": "dataset/hidden_test_dataset/LUNG1-003/ct.npy",
+   "source_sha256": "6eefb1336cb3f5e35f5d36ee67c3b0d2e4c17541793832e93587222046e59a61",
+   "array_sha256": "867426641c3af74c0d71bb44d2062a41adc5399853539802e59636b5a44a6427",
+   "shape": [
+    512,
+    512,
+    88
+   ],
+   "dtype": "float64",
+   "order": "F",
+   "spacing_mm": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "pixdim_file": "dataset/hidden_test_dataset/LUNG1-003/pixdim.npy",
+   "pixdim_sha256": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "grid_mapping": {
+   "src_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "dst_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "orig_shape": [
+    512,
+    512,
+    88
+   ],
+   "canon_shape": [
+    512,
+    512,
+    88
+   ],
+   "spacing": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "crop_lo": [
+    30,
+    117,
+    0
+   ],
+   "crop_hi": [
+    512,
+    491,
+    88
+   ],
+   "zoom": [
+    2.051063829787234,
+    2.0437158469945356,
+    1.0
+   ],
+   "resampled_shape": [
+    235,
+    183,
+    88
+   ],
+   "padded_shape": [
+    240,
+    192,
+    96
+   ]
+  },
+  "components_before_post": 2,
+  "components_after_post": 2,
+  "components_removed": 0,
+  "removed_volume_mL": 0.0
+ },
+ "LUNG1-004": {
+  "source_record": {
+   "patient": "LUNG1-004",
+   "source": "npy",
+   "source_file": "dataset/hidden_test_dataset/LUNG1-004/ct.npy",
+   "source_sha256": "42de557d9af1439d6a09d11b336027525a305734698d99a1a0ebbc7a4c996706",
+   "array_sha256": "2b44742c6617b315bcaf769488a25b4143f478ea4b28e2409be6629bbb79184e",
+   "shape": [
+    512,
+    512,
+    114
+   ],
+   "dtype": "float64",
+   "order": "F",
+   "spacing_mm": [
+    0.9765625,
+    0.9765625,
+    3.0
+   ],
+   "pixdim_file": "dataset/hidden_test_dataset/LUNG1-004/pixdim.npy",
+   "pixdim_sha256": "450b1e2f396cf94d4fa027946b1a4ec9ab6e217305f5eef46468e718111241f5"
+  },
+  "grid_mapping": {
+   "src_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "dst_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "orig_shape": [
+    512,
+    512,
+    114
+   ],
+   "canon_shape": [
+    512,
+    512,
+    114
+   ],
+   "spacing": [
+    0.9765625,
+    0.9765625,
+    3.0
+   ],
+   "crop_lo": [
+    10,
+    101,
+    0
+   ],
+   "crop_hi": [
+    487,
+    403,
+    114
+   ],
+   "zoom": [
+    2.0472103004291844,
+    2.054421768707483,
+    1.0
+   ],
+   "resampled_shape": [
+    233,
+    147,
+    114
+   ],
+   "padded_shape": [
+    240,
+    160,
+    128
+   ]
+  },
+  "components_before_post": 2,
+  "components_after_post": 1,
+  "components_removed": 1,
+  "removed_volume_mL": 0.01430511474609375
+ },
+ "LUNG1-005": {
+  "source_record": {
+   "patient": "LUNG1-005",
+   "source": "npy",
+   "source_file": "dataset/hidden_test_dataset/LUNG1-005/ct.npy",
+   "source_sha256": "f026f074689389791d69c3aa20980ba841f74538f9803614e2ab523b66707eaf",
+   "array_sha256": "1c5840294ed484c0d04002590900b3efc4b6c8e8e6bbd28874a9392dd5aa80cc",
+   "shape": [
+    512,
+    512,
+    91
+   ],
+   "dtype": "float64",
+   "order": "F",
+   "spacing_mm": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "pixdim_file": "dataset/hidden_test_dataset/LUNG1-005/pixdim.npy",
+   "pixdim_sha256": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "grid_mapping": {
+   "src_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "dst_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "orig_shape": [
+    512,
+    512,
+    91
+   ],
+   "canon_shape": [
+    512,
+    512,
+    91
+   ],
+   "spacing": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "crop_lo": [
+    22,
+    115,
+    0
+   ],
+   "crop_hi": [
+    496,
+    434,
+    91
+   ],
+   "zoom": [
+    2.043103448275862,
+    2.0448717948717947,
+    1.0
+   ],
+   "resampled_shape": [
+    232,
+    156,
+    91
+   ],
+   "padded_shape": [
+    240,
+    160,
+    96
+   ]
+  },
+  "components_before_post": 7,
+  "components_after_post": 2,
+  "components_removed": 5,
+  "removed_volume_mL": 0.4009021784346771
+ },
+ "LUNG1-006": {
+  "source_record": {
+   "patient": "LUNG1-006",
+   "source": "npy",
+   "source_file": "dataset/hidden_test_dataset/LUNG1-006/ct.npy",
+   "source_sha256": "b2970817c5f61b2b4e8ddc129a2478ad25a5c6e54b19ef67a37a9f8e646198e9",
+   "array_sha256": "18409103423572b60f843874d5a9ccc2640a61361a91a2003bd6d6f9c9cbd681",
+   "shape": [
+    512,
+    512,
+    114
+   ],
+   "dtype": "float64",
+   "order": "F",
+   "spacing_mm": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "pixdim_file": "dataset/hidden_test_dataset/LUNG1-006/pixdim.npy",
+   "pixdim_sha256": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "grid_mapping": {
+   "src_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "dst_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "orig_shape": [
+    512,
+    512,
+    114
+   ],
+   "canon_shape": [
+    512,
+    512,
+    114
+   ],
+   "spacing": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "crop_lo": [
+    25,
+    100,
+    0
+   ],
+   "crop_hi": [
+    497,
+    424,
+    114
+   ],
+   "zoom": [
+    2.0432900432900434,
+    2.050632911392405,
+    1.0
+   ],
+   "resampled_shape": [
+    231,
+    158,
+    114
+   ],
+   "padded_shape": [
+    240,
+    160,
+    128
+   ]
+  },
+  "components_before_post": 4,
+  "components_after_post": 1,
+  "components_removed": 3,
+  "removed_volume_mL": 0.008590760966457368
+ },
+ "LUNG1-007": {
+  "source_record": {
+   "patient": "LUNG1-007",
+   "source": "NIfTI (no ct.npy in release)",
+   "source_file": "dataset/hidden_test_nifti/LUNG1-007/CT.nii.gz",
+   "source_sha256": "732dcc0e58736244ba1bfb50779a4f94a29a77994ca4930397d361d0b430dfbf",
+   "array_sha256": "993eb437d59b4614cf108fc96dbfc9fad0974fd47985467c3614b8b43592afb7",
+   "shape": [
+    512,
+    512,
+    129
+   ],
+   "dtype": "int16",
+   "order": "F",
+   "spacing_mm": [
+    0.9765625,
+    0.9765625,
+    3.0
+   ],
+   "zooms_mm": [
+    0.9765625,
+    0.9765625,
+    3.0
+   ],
+   "qform_code": 0,
+   "sform_code": 0,
+   "affine_reported": [
+    [
+     -0.976562,
+     0.0,
+     0.0,
+     249.511719
+    ],
+    [
+     0.0,
+     0.976562,
+     0.0,
+     -249.511719
+    ],
+    [
+     0.0,
+     0.0,
+     3.0,
+     -192.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "pixdim_npy_mm": [
+    0.9765625,
+    0.9765625,
+    3.0
+   ],
+   "pixdim_sha256": "450b1e2f396cf94d4fa027946b1a4ec9ab6e217305f5eef46468e718111241f5"
+  },
+  "grid_mapping": {
+   "src_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "dst_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "orig_shape": [
+    512,
+    512,
+    129
+   ],
+   "canon_shape": [
+    512,
+    512,
+    129
+   ],
+   "spacing": [
+    0.9765625,
+    0.9765625,
+    3.0
+   ],
+   "crop_lo": [
+    0,
+    112,
+    0
+   ],
+   "crop_hi": [
+    512,
+    407,
+    129
+   ],
+   "zoom": [
+    2.048,
+    2.048611111111111,
+    1.0
+   ],
+   "resampled_shape": [
+    250,
+    144,
+    129
+   ],
+   "padded_shape": [
+    256,
+    144,
+    144
+   ]
+  },
+  "components_before_post": 2,
+  "components_after_post": 2,
+  "components_removed": 0,
+  "removed_volume_mL": 0.0
+ },
+ "LUNG1-008": {
+  "source_record": {
+   "patient": "LUNG1-008",
+   "source": "npy",
+   "source_file": "dataset/hidden_test_dataset/LUNG1-008/ct.npy",
+   "source_sha256": "31714e92e53c31bf8c09272a9076b30e0a514b08fe057bd1dceefb4aa26b76cf",
+   "array_sha256": "33b613f87830fd4853140f122b30733802d613441d5cdc920dd88a5b68bad108",
+   "shape": [
+    512,
+    512,
+    114
+   ],
+   "dtype": "float64",
+   "order": "F",
+   "spacing_mm": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "pixdim_file": "dataset/hidden_test_dataset/LUNG1-008/pixdim.npy",
+   "pixdim_sha256": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "grid_mapping": {
+   "src_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "dst_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "orig_shape": [
+    512,
+    512,
+    114
+   ],
+   "canon_shape": [
+    512,
+    512,
+    114
+   ],
+   "spacing": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "crop_lo": [
+    10,
+    97,
+    0
+   ],
+   "crop_hi": [
+    502,
+    414,
+    114
+   ],
+   "zoom": [
+    2.05,
+    2.0451612903225804,
+    1.0
+   ],
+   "resampled_shape": [
+    240,
+    155,
+    114
+   ],
+   "padded_shape": [
+    240,
+    160,
+    128
+   ]
+  },
+  "components_before_post": 3,
+  "components_after_post": 2,
+  "components_removed": 1,
+  "removed_volume_mL": 0.01145434795527649
+ },
+ "LUNG1-009": {
+  "source_record": {
+   "patient": "LUNG1-009",
+   "source": "npy",
+   "source_file": "dataset/hidden_test_dataset/LUNG1-009/ct.npy",
+   "source_sha256": "6db73c798333b051284056f736eb6d1687e72c847a4c4c576698e6fac3071130",
+   "array_sha256": "8707d83ba7f74c7d72e263484bf127b6a7dd8d42e8ff2fad2dea11c878ccb066",
+   "shape": [
+    512,
+    512,
+    105
+   ],
+   "dtype": "float64",
+   "order": "F",
+   "spacing_mm": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "pixdim_file": "dataset/hidden_test_dataset/LUNG1-009/pixdim.npy",
+   "pixdim_sha256": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "grid_mapping": {
+   "src_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "dst_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "orig_shape": [
+    512,
+    512,
+    105
+   ],
+   "canon_shape": [
+    512,
+    512,
+    105
+   ],
+   "spacing": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "crop_lo": [
+    21,
+    86,
+    0
+   ],
+   "crop_hi": [
+    499,
+    420,
+    105
+   ],
+   "zoom": [
+    2.0427350427350426,
+    2.049079754601227,
+    1.0
+   ],
+   "resampled_shape": [
+    234,
+    163,
+    105
+   ],
+   "padded_shape": [
+    240,
+    176,
+    112
+   ]
+  },
+  "components_before_post": 5,
+  "components_after_post": 2,
+  "components_removed": 3,
+  "removed_volume_mL": 0.028635869888191223
+ },
+ "LUNG1-010": {
+  "source_record": {
+   "patient": "LUNG1-010",
+   "source": "npy",
+   "source_file": "dataset/hidden_test_dataset/LUNG1-010/ct.npy",
+   "source_sha256": "0b8c39960908e0093195a8dc4795bbb6d73dc9fb421b166568ff34acbb090dc3",
+   "array_sha256": "0c278aeb788ca845f1f145fb720733ee68e9d4a75291dec9cba10f5d499c07d6",
+   "shape": [
+    512,
+    512,
+    91
+   ],
+   "dtype": "float64",
+   "order": "F",
+   "spacing_mm": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "pixdim_file": "dataset/hidden_test_dataset/LUNG1-010/pixdim.npy",
+   "pixdim_sha256": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "grid_mapping": {
+   "src_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "dst_codes": [
+    "L",
+    "A",
+    "S"
+   ],
+   "orig_shape": [
+    512,
+    512,
+    91
+   ],
+   "canon_shape": [
+    512,
+    512,
+    91
+   ],
+   "spacing": [
+    0.9769999980926514,
+    0.9769999980926514,
+    3.0
+   ],
+   "crop_lo": [
+    52,
+    98,
+    0
+   ],
+   "crop_hi": [
+    512,
+    406,
+    91
+   ],
+   "zoom": [
+    2.0444444444444443,
+    2.0533333333333332,
+    1.0
+   ],
+   "resampled_shape": [
+    225,
+    150,
+    91
+   ],
+   "padded_shape": [
+    240,
+    160,
+    96
+   ]
+  },
+  "components_before_post": 1,
+  "components_after_post": 1,
+  "components_removed": 0,
+  "removed_volume_mL": 0.0
+ }
+}

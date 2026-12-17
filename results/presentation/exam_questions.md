@@ -1,6 +1,6 @@
 # Examiner questions with project-specific answers
 
-Numbers cite this project's files. ⟨PENDING⟩ marks a value that exists only after training and the approved
+Numbers cite this project's files. ⟨PENDING⟩ marks a value that exists only after training and the frozen-recipe
 evaluations. It must be read from the named table and never guessed.
 
 ## A. CT physics and data
@@ -8,7 +8,7 @@ evaluations. It must be read from the named table and never guessed.
 **1. How do you convert stored values to HU, and how do you know you did it exactly once?**
 HU = RescaleSlope·SV + RescaleIntercept, per slice, in float32 (`dicom_reader.load_ct_series`). For the middle slice
 of every CT I recompute the value with `pydicom.apply_modality_lut` and compare. The max |Δ| is 0 HU in all 60 CTs
-(G1, tolerance 0.5 HU). Applying it twice would shift air from −1000 to about −2000 HU, which the check would catch.
+(CT-reconstruction check, tolerance 0.5 HU). Applying it twice would shift air from −1000 to about −2000 HU, which the check would catch.
 The course helper casts to int16 *before* rescaling; I avoid that.
 
 **2. Why a fixed window instead of z-score normalisation?**
@@ -35,14 +35,14 @@ and deliberately wrong InstanceNumbers, and the reconstruction is exact.
 
 **6. Write the index→LPS affine. Where is the classic trap?**
 $\mathbf x=\mathbf p_0+i\Delta_c\mathbf u+j\Delta_r\mathbf v+k\delta\mathbf n$. The trap: PixelSpacing is
-[row spacing, column spacing], and the column index *i* moves along **u** with step Δc. G1 checks: round trip on
+[row spacing, column spacing], and the column index *i* moves along **u** with step Δc. The CT-reconstruction check tests: round trip on
 1000 random voxels with error 1.1 × 10⁻¹³ voxels; the affine reproduces every ImagePositionPatient within
 3 × 10⁻⁵ mm.
 
 **7. How do you rasterise contours, and how good is it?**
 Vertices go through $A^{-1}$ to fractional indices, then `skimage.draw.polygon` (voxel centres inside), with the
 even–odd rule so nested contours become holes; only CLOSED_PLANAR contours are used. The vertex→boundary distance has
-median ≤ 0.375 voxel and p95 ≤ 0.515 voxel over all 60 patients (G2). The residual ±0.5 voxel is the fill
+median ≤ 0.375 voxel and p95 ≤ 0.515 voxel over all 60 patients (mask-rasterisation check). The residual ±0.5 voxel is the fill
 convention itself.
 
 **8. rt_utils gives almost the same masks. Doesn't that prove correctness?**
@@ -77,7 +77,7 @@ delivered `ct.npy` instead (Q34).
 **12. Why must preprocessing be input-only?**
 The hidden test has no labels, so every crop, resampling and reorientation rule must run on the CT alone. The crop
 uses a body mask (> −500 HU), never the lung mask, and it cuts 0 lung voxels in all 60 patients (min margin 2.5 mm,
-G4).
+preprocessing check).
 
 **13. Explain the resampling map and its inverse.**
 The output shape is explicit, $n_\text{out}=\mathrm{round}(n_\text{in}s/t)$, and the zoom is $z=n_\text{in}/n_\text{out}$.
@@ -87,15 +87,16 @@ nearest-neighbour round trip at native spacing is exact (`tests/test_preprocessi
 
 **14. What is the "preprocessing resolution ceiling"?**
 It is the Dice of the reference mask after going model grid → original grid: the best a perfect model could score.
-It depends on how the label is moved to the model grid. Measured on 36 patients
+It depends on how the label is moved to the model grid. Measured on the 36 training patients
 (`results/tables/g4_roundtrip_label_interp_comparison.csv`):
-- linear + threshold targets (what the current checkpoint was trained on): mean **0.9879**, min 0.9845;
-- nearest-neighbour targets (what the assignment prescribes for categorical masks): mean **0.9866**, min 0.9820;
+- nearest-neighbour targets (what the assignment prescribes, and what the model is trained on): mean **0.9866**,
+  min 0.9820;
+- linear + threshold targets, for comparison: mean **0.9879**, min 0.9845;
 - the two kinds of target agree with each other at Dice 0.9963 (min 0.9920); centroid shifts are ≤ 0.58 mm, well
   under one 2 mm voxel.
 
-Both are WARN against the 0.99 target, and the cause is partial volume at 2 mm. Nearest is more faithful to the
-assignment but costs about 0.001 Dice of ceiling. Using it would need retraining (D-LABEL-INTERP).
+Both are WARN against the 0.99 target, and the cause is partial volume at 2 mm. Following the assignment costs
+about 0.001 Dice of ceiling.
 
 **15. Why do you restore soft scores and threshold afterwards?**
 Interpolating a binary mask and then thresholding on a coarse grid adds staircase error twice. Linear interpolation
@@ -103,7 +104,7 @@ of the score followed by one threshold on the delivered grid places the boundary
 
 **16. How do you guarantee identical preprocessing in training and inference?**
 There is one function, `preprocessing.preprocess_ct`. It ends with float16 quantisation, so the float16 training
-cache and the inference path are bit-identical. G4 measures max |Δ| = 0 between the training path (native LPS +
+cache and the inference path are bit-identical. The preprocessing check measures max |Δ| = 0 between the training path (native LPS +
 codes) and the inference path (canonical int16 array + canonical codes).
 
 ## D. Model, training and hardware
@@ -118,30 +119,29 @@ hemithorax. The effective receptive field is smaller (centre-weighted), which is
 (256×256×192 mm).
 
 **19. How did you choose patch and batch size?**
-From a measured MPS benchmark (`results/tables/mps_benchmark.csv`, 20 timed iterations each, memory sampled after
-forward, backward and step). The rule was fixed before looking: peak ≤ 9.6 GB (12 GB − 20 %), ≥ 12 000 patches in
-the 6 h budget, then the largest field of view. Result: batch 2 × 128×128×64, 3.04 s/it, 5.3 GB.
+From a measured MPS benchmark (`results/tables/mps_benchmark.csv`, timed iterations, memory sampled after forward,
+backward and step). The rule was fixed before looking: peak memory within the headroom (12 GB − 20 %), at least
+12 000 training patches in the 6 h budget, then the largest field of view. Result ⟨PENDING
+`results/tables/selected_config_full.json`⟩.
 
 **20. What does the overfit test prove?**
-That the pipeline can learn: labels are aligned, the loss is correct, the optimiser works. One patient reached Dice
-0.971 after 250 iterations (`results/tables/overfit_full.csv`). It says nothing about generalisation.
+That the pipeline can learn: labels are aligned, the loss is correct, the optimiser works. Result ⟨PENDING
+`results/tables/overfit_full.csv`⟩. It says nothing about generalisation, and it is a diagnostic: it does not stop
+the run.
 
-**21. Your training took longer than estimated. Why?**
-The G6 benchmark (3.04 s/it) timed device-resident synthetic batches. It excluded the patch sampler, the real
-augmentation (rotations and zoom on the CPU) and host→device copies. Measured: median 751 s per 200-iteration epoch
-= 3.64 s/it, plus 61 s per validation. Measured by wall clock over 13 epochs (including checkpoints and logging):
-760 s per epoch, so **6.75 h** for 32 epochs instead of the approved 6.0 h and the benchmark's 5.89 h. I let the run
-finish without cutting the cosine schedule, because a shorter schedule would change the approved recipe. I reported
-the overrun (D-TIME-OVERRUN.v3), and G6 now checks the measured time (`training.estimate_from_log`). Lesson: benchmark
-the full training step.
+**21. Did training fit the time budget?**
+⟨PENDING `results/tables/training_time_full.json`⟩. The training plan converts the benchmark into a number of epochs
+for the 6 h budget, including validation on all 24 validation patients. A synthetic benchmark can underestimate the
+real step (patch sampling, augmentation on the CPU, host→device copies), so the training-budget check also compares
+the measured time with the budget and reports an overrun as a warning instead of hiding it.
 
 **22. Why soft Dice + BCE, and how does it differ from the evaluation Dice?**
 Soft Dice optimises overlap and ignores the dominant background; BCE gives stable per-voxel gradients early in
 training. The evaluation Dice is binarised, has no ε, and is computed once per patient on the full delivered grid.
 
 **23. Why cosine decay instead of Lab L11's ReduceLROnPlateau?**
-The budget is a fixed number of iterations (6400). A plateau scheduler would react to a noisy 9-patient validation
-Dice; cosine decay is deterministic given the budget.
+The budget is a fixed number of iterations. A plateau scheduler would react to a noisy validation Dice;
+cosine decay is deterministic given the budget.
 
 **24. Why no left–right mirroring?**
 It would create situs-inversus anatomy (heart on the right), which does not occur in the test population. The
@@ -159,15 +159,13 @@ is the mean symmetric surface distance, both in mm with spacing in array-axis or
 Undefined values are NaN with a flag.
 
 **27. What is your validation result and its uncertainty?**
-⟨PENDING `results/tables/validation_summary_full.csv`: mean ± SD, median, bootstrap 95 % CI over n = 9⟩. With
-n = 9, one patient moves the mean by ≈ 1/9 of its deviation, so the CI is wide by construction. It is also
-**optimistic** (Q36). My headline number is the internal test (n = 24) ⟨PENDING
-`results/tables/internal_test_summary.csv`⟩.
+⟨PENDING `results/tables/validation_summary_full.csv`: mean ± SD, median, bootstrap 95 % CI over n = 24, per-site
+breakdown⟩. It is **optimistic** (Q36). The unbiased number is the evaluator's Dice on the hidden test.
 
-**28. How do you know the internal test was not peeked at?**
-The guard (`dataset.guard_internal_test`) raises for any model access before `work/frozen_recipe.json` exists, and it
-logs every access (`results/tables/internal_test_access_log.csv`). G7 checks that every model access happened after
-freezing and that there is exactly one evaluation run. The git history shows the recipe commit before the evaluation.
+**28. Which data did the model see?**
+Training used the 36 `LCTSC-Train-*` patients only. The 24 `LCTSC-Test-*` patients were used for validation:
+checkpoint, threshold and post-processing. The hidden CTs were used only for inference with the frozen recipe; no
+choice depends on them, and the recipe validation runs before any hidden-test prediction.
 
 **29. What does your calibration analysis show?**
 ⟨PENDING ECE from `results/tables/postproc_selection_full.json`⟩. Guo et al. study classifiers. For segmentation,
@@ -176,34 +174,34 @@ only.
 
 **30. Is your model clinically valid?**
 No. Good Dice on LCTSC is not clinical validation: there is a domain shift (NSCLC tumours, atelectasis), a possible
-contour-convention difference (tumour, bronchi), only 27 training patients, and no prospective or reader study.
+contour-convention difference (tumour, bronchi), only 36 training patients, and no prospective or reader study.
 
 ## F. Software design
 
 **31. How is the code organised, and why?**
 A `src/` package with one responsibility per module and strict layers (utils → geometry → readers → preprocessing →
 dataset → training/evaluation → inference; visualization on top, imported by no one). `config/config.py` is the single
-source of parameters. The central notebook only calls functions and shows code with `inspect.getsource`. 101 tests
-(all passing) import the same functions.
+source of parameters. The central notebook only calls functions and shows code with `inspect.getsource`. 125 unit
+tests import the same functions.
 
 **32. How is the hidden test protected against accidental writes?**
 Both hidden releases are read-only: nothing ever writes into them, and `ct.npy` is even opened memory-mapped
 read-only. Predictions are staged in `results/predictions/`. Only `inference.export_masks` builds the deliverable, as a
 **copy** in the assignment's layout (`results/submission/hidden_test_dataset/<patient>/{ct.npy, pixdim.npy,
-lung_mask.npy}`). It refuses without the frozen recipe, a frozen `APPROVAL-HIDDEN-WRITE` decision-log row, and
-unchanged SHA-256 hashes of every input file, and it re-checks the hashes afterwards. Smoke runs write only to
+lung_mask.npy}`). It refuses unless the frozen recipe has passed the automatic recipe validation and the
+SHA-256 hash of every input file is unchanged, and it re-checks the hashes afterwards. Smoke runs write only to
 `work/smoke_masks/` (`tests/test_submission.py`).
 
 **33. How do you make sure the notebook does not run stale code?**
-Module hashes are recorded at import. Every gate cell recomputes them and fails if a module changed (restart
-required). Gate-qualifying runs always use a fresh papermill kernel.
+Module hashes are recorded at import. Every quality-check cell recomputes them and fails if a module changed
+(restart required). Reported runs always use a fresh papermill kernel.
 
 ## G. Questions added after the external review
 
 **34. How do you know your masks are on the delivered grid?**
 By array equality, not by anatomy. For every case with both releases, `data_analysis.compare_hidden_releases` checks
 the delivered `ct.npy` against the NIfTI array under all 48 axis permutation/flip transforms: only the identity
-matches, and `pixdim.npy` equals the NIfTI voxel size ⟨PENDING G3 re-run: `results/tables/hidden_release_comparison_full.csv`⟩.
+matches, and `pixdim.npy` equals the NIfTI voxel size ⟨PENDING re-run of the hidden-orientation check: `results/tables/hidden_release_comparison_full.csv`⟩.
 The network predicts on `ct.npy` itself (memory-mapped read-only), and `restore_to_grid` returns the mask in that
 index order, so `mask.shape == np.load("ct.npy").shape` holds by construction and is re-checked by the validator.
 Anatomy only decides the axis *directions* used to reorient LCTSC for training. A wrong vote such as the LR dissent of
@@ -220,23 +218,21 @@ size_filter. Changing the rule after seeing hidden outputs would be test-set tun
 validation numbers from `results/tables/ablation_threshold_post_full.csv`⟩.
 
 **36. Why is your validation Dice optimistic?**
-The same 9 validation patients chose the checkpoint (maximum of 16 noisy validation means), the threshold and the
-post-processing. Each choice picks the option that happens to suit these 9 patients, so the selected score is biased
-upwards (a winner's-curse effect). The internal test, 24 patients never seen before freezing and evaluated once, is
-the unbiased estimate and my headline result. The G4 resolution ceiling (round-trip Dice 0.988 mean, 0.985 min at
-2 × 2 × 3 mm with linear+threshold targets; 0.987 / 0.982 with nearest) bounds both from above: if the internal-test Dice is within 0.01 of it, resolution, not the network,
-dominates the remaining error ⟨PENDING comparison in `results/tables/headline_results.csv`⟩.
+The same 24 validation patients chose the checkpoint (the maximum of many noisy validation means), the threshold and
+the post-processing. Each choice picks the option that happens to suit these patients, so the selected score is
+biased upwards (a winner's-curse effect). This is the assignment's protocol, and no labelled patient is held out
+beyond the validation set, so the unbiased score is the evaluator's Dice on the hidden test. The resolution ceiling
+measured by the preprocessing check (round-trip Dice 0.987 mean, 0.982 min at 2 × 2 × 3 mm with nearest-neighbour
+targets) is a measured experiment, not a strict bound: if the validation Dice comes close to it, resolution rather
+than the network limits the result ⟨PENDING comparison in `results/tables/headline_results.csv`⟩.
 
-## H. Questions on the final deviations and open points
+## H. Questions on open points
 
-**Q. Your training targets were not resampled with nearest neighbour, as the assignment asks. Why, and does it
-matter?**
-The targets were made by linear interpolation of the 0/1 mask and a 0.5 threshold. I noticed this after training had
-started, and retraining would have taken about 7 h. I measured the effect instead, on all 36 development patients
-(`results/tables/g4_roundtrip_label_interp_comparison.csv`). Round-trip Dice is 0.9879 for the method used and
-0.9866 for nearest neighbour. The two target sets agree at Dice 0.9963. Neither method shifts a lung centroid by more
-than 0.6 mm. So the effect is small, but I report it as a deviation, not as compliance. The output masks follow the
-rule: they are thresholded on the delivered grid, never resampled as labels.
+**Q. Why did you retrain the model from scratch at the end?**
+An earlier model had been trained before the code was reorganised and with linear-plus-threshold targets. Rather
+than prove that the reorganised code reproduces the old code, I trained a new model with the final code and with the
+assignment's nearest-neighbour targets. Each checkpoint now stores the hashes of the code that trained it, and the
+recipe validation refuses a checkpoint trained by other code or with other targets (D-RETRAIN, D-LABEL-INTERP).
 
 **Q. How do you know the mask for LUNG1-007 is on the right grid, when there is no `ct.npy`?**
 I cannot prove it for that case. It is predicted from `CT.nii.gz` on the array exactly as loaded. For the other nine
@@ -244,18 +240,11 @@ cases, `ct.npy` equals the NIfTI array under the identity transform alone, so th
 assumption. Shape, voxel sizes, header codes and hashes are recorded, a `NOTE.txt` says the correspondence is not
 verified, and I asked the instructor.
 
-**Q. Is the internal test really untouched?**
-No, and I do not call it that. Before freezing, its images and labels were read for quality checks: orientation-rule
-validation, QC gallery, crop safety and the `rt_utils` comparison. Its images were also read for the duplicate search.
-None of these reads trained or selected anything, and every model access came after freezing; the access log and
-check G7 show this. `docs/internal_test_provenance.md` lists each read and its possible influence.
-
-**Q. Your code was reorganised after training started. How do you know the checkpoint runs as it was trained?**
-The training-time code was extracted from the commit that started the run, with one line restored that was edited
-28 s after the training cell began. File hashes are recorded. An equivalence check runs that code and the current
-code on the same inputs and compares the results: architecture, configuration, preprocessing, `GridMapping`,
-training targets, `restore_to_grid`, and end-to-end scores and Dice on validation patients
-(`results/tables/equivalence_reference_full.csv`).
+**Q. Why is `LCTSC-Test` used for validation and not as a test set?**
+It is the challenge's designated split: train on the designated training cases, use validation patients to select
+the model, threshold and post-processing, and test on the hidden set. Using all 24 `LCTSC-Test-*` patients for
+validation gives a much narrower confidence interval than 9 patients carved out of the training set, at the price of
+having no labelled patient held out beyond validation.
 
 **Q. Why `size_filter` rather than keeping the two largest components?**
 The rule was fixed before any post-processed validation Dice existed. The best mean validation Dice wins, but

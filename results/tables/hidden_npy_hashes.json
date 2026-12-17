@@ -1,0 +1,41 @@
+{
+  "LUNG1-001": {
+    "ct.npy": "12496e6ba27d8969a911c709113424f2154efa48683fbfb3eee26c7bc40c5d3c",
+    "pixdim.npy": "450b1e2f396cf94d4fa027946b1a4ec9ab6e217305f5eef46468e718111241f5"
+  },
+  "LUNG1-002": {
+    "ct.npy": "9c5f84dacae30d8830c6b2aaf444f5f9030cf1819da12a1ebc8bced57ebafc36",
+    "pixdim.npy": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "LUNG1-003": {
+    "ct.npy": "6eefb1336cb3f5e35f5d36ee67c3b0d2e4c17541793832e93587222046e59a61",
+    "pixdim.npy": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "LUNG1-004": {
+    "ct.npy": "42de557d9af1439d6a09d11b336027525a305734698d99a1a0ebbc7a4c996706",
+    "pixdim.npy": "450b1e2f396cf94d4fa027946b1a4ec9ab6e217305f5eef46468e718111241f5"
+  },
+  "LUNG1-005": {
+    "ct.npy": "f026f074689389791d69c3aa20980ba841f74538f9803614e2ab523b66707eaf",
+    "pixdim.npy": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "LUNG1-006": {
+    "ct.npy": "b2970817c5f61b2b4e8ddc129a2478ad25a5c6e54b19ef67a37a9f8e646198e9",
+    "pixdim.npy": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "LUNG1-007": {
+    "pixdim.npy": "450b1e2f396cf94d4fa027946b1a4ec9ab6e217305f5eef46468e718111241f5"
+  },
+  "LUNG1-008": {
+    "ct.npy": "31714e92e53c31bf8c09272a9076b30e0a514b08fe057bd1dceefb4aa26b76cf",
+    "pixdim.npy": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "LUNG1-009": {
+    "ct.npy": "6db73c798333b051284056f736eb6d1687e72c847a4c4c576698e6fac3071130",
+    "pixdim.npy": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  },
+  "LUNG1-010": {
+    "ct.npy": "0b8c39960908e0093195a8dc4795bbb6d73dc9fb421b166568ff34acbb090dc3",
+    "pixdim.npy": "8df7b2cb19b7e0d839fe19845f05afbeab19513b435382a731af5b2396aa0a93"
+  }
+}

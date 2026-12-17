@@ -9,11 +9,12 @@ Conventions
 * Affine A (4×4, mm, DICOM LPS): x = p_0 + i·Δc·u + j·Δr·v + k·δ·n with ``PixelSpacing = [Δr, Δc]``.
 * Axis codes: the anatomical direction toward which each array axis *increases* ('L','R','P','A','S','I').
 """
+
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from typing import List, Sequence, Tuple
 
 import numpy as np
 
@@ -31,8 +32,9 @@ def slice_positions(iop: Sequence[float], ipps: np.ndarray) -> np.ndarray:
     return np.asarray(ipps, float) @ slice_normal(iop)
 
 
-def affine_from_dicom(iop: Sequence[float], ipp0: Sequence[float], pixel_spacing: Sequence[float],
-                      slice_step: float) -> np.ndarray:
+def affine_from_dicom(
+    iop: Sequence[float], ipp0: Sequence[float], pixel_spacing: Sequence[float], slice_step: float
+) -> np.ndarray:
     """4×4 index→LPS affine for the native layout (i=col, j=row, k=sorted slice).
     pixel_spacing = DICOM PixelSpacing = [row spacing Δr, column spacing Δc]."""
     iop = np.asarray(iop, float)
@@ -69,7 +71,7 @@ def spacing_from_affine(A: np.ndarray) -> np.ndarray:
     return np.linalg.norm(A[:3, :3], axis=0)
 
 
-def lps_codes_from_affine(A: np.ndarray) -> Tuple[str, str, str]:
+def lps_codes_from_affine(A: np.ndarray) -> tuple[str, str, str]:
     """Anatomical axis codes of an index→LPS affine (+x→'L', −x→'R', +y→'P', −y→'A', +z→'S', −z→'I')."""
     pos, neg = "LPS", "RAI"
     out = []
@@ -80,14 +82,15 @@ def lps_codes_from_affine(A: np.ndarray) -> Tuple[str, str, str]:
     return tuple(out)
 
 
-def orientation_transform(src: Sequence[str], dst: Sequence[str]) -> Tuple[List[int], List[bool]]:
+def orientation_transform(src: Sequence[str], dst: Sequence[str]) -> tuple[list[int], list[bool]]:
     """perm[d] = source axis that becomes destination axis d; flips[d] = whether that axis is reversed."""
     perm, flips = [], []
     for d in dst:
         s = [i for i, c in enumerate(src) if AXIS_GROUP[c] == AXIS_GROUP[d]]
         if len(s) != 1:
             raise ValueError(f"incompatible axis codes {src} → {dst}")
-        perm.append(s[0]); flips.append(src[s[0]] != d)
+        perm.append(s[0])
+        flips.append(src[s[0]] != d)
     return perm, flips
 
 
@@ -104,10 +107,12 @@ def reorient(arr: np.ndarray, src: Sequence[str], dst: Sequence[str]) -> np.ndar
 def reorient_affine(A: np.ndarray, shape_src: Sequence[int], src: Sequence[str], dst: Sequence[str]) -> np.ndarray:
     """Affine of the reoriented array: new index → source index → LPS."""
     perm, flips = orientation_transform(src, dst)
-    T = np.zeros((4, 4)); T[3, 3] = 1
+    T = np.zeros((4, 4))
+    T[3, 3] = 1
     for d, (s, f) in enumerate(zip(perm, flips)):
         if f:
-            T[s, d] = -1; T[s, 3] = shape_src[s] - 1
+            T[s, d] = -1
+            T[s, 3] = shape_src[s] - 1
         else:
             T[s, d] = 1
     return A @ T
@@ -121,22 +126,23 @@ class GridMapping:
     orig_shape: delivered shape; canon_shape: shape after reorientation; spacing: mm, canonical order;
     crop_lo/crop_hi: crop box in canonical indices (hi exclusive); zoom: input voxels per output voxel
     (n_in / n_out, per axis); resampled_shape; padded_shape (model input shape)."""
-    src_codes: Tuple[str, str, str]
-    dst_codes: Tuple[str, str, str]
-    orig_shape: Tuple[int, int, int]
-    canon_shape: Tuple[int, int, int]
-    spacing: Tuple[float, float, float]
-    crop_lo: Tuple[int, int, int]
-    crop_hi: Tuple[int, int, int]
-    zoom: Tuple[float, float, float]
-    resampled_shape: Tuple[int, int, int]
-    padded_shape: Tuple[int, int, int]
+
+    src_codes: tuple[str, str, str]
+    dst_codes: tuple[str, str, str]
+    orig_shape: tuple[int, int, int]
+    canon_shape: tuple[int, int, int]
+    spacing: tuple[float, float, float]
+    crop_lo: tuple[int, int, int]
+    crop_hi: tuple[int, int, int]
+    zoom: tuple[float, float, float]
+    resampled_shape: tuple[int, int, int]
+    padded_shape: tuple[int, int, int]
 
     def to_json(self) -> str:
         return json.dumps(asdict(self))
 
     @staticmethod
-    def from_json(s: str) -> "GridMapping":
+    def from_json(s: str) -> GridMapping:
         return GridMapping(**{k: tuple(v) for k, v in json.loads(s).items()})
 
     @property

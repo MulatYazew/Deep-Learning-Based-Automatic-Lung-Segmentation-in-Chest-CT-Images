@@ -12,9 +12,11 @@ Conventions
 * HD95 = max(P95 d(∂P→∂G), P95 d(∂G→∂P)); ASSD = (Σ d(∂P→∂G) + Σ d(∂G→∂P)) / (|∂P| + |∂G|).
 * Undefined values are NaN with a reason flag — never replaced by a number.
 """
+
 from __future__ import annotations
 
-from typing import Any, Dict, Sequence, Tuple
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -22,7 +24,8 @@ from scipy import ndimage as ndi
 
 def dice_binary(p: np.ndarray, g: np.ndarray) -> float:
     """Assignment Dice of two binary arrays (any shape, same shape)."""
-    p = p.astype(bool); g = g.astype(bool)
+    p = p.astype(bool)
+    g = g.astype(bool)
     sp, sg = int(p.sum()), int(g.sum())
     if sp + sg == 0:
         return 1.0
@@ -35,11 +38,12 @@ def surface(m: np.ndarray) -> np.ndarray:
     return m & ~ndi.binary_erosion(m, structure=st, border_value=0)
 
 
-def surface_distances(p: np.ndarray, g: np.ndarray, spacing: Sequence[float]) -> Tuple[np.ndarray, np.ndarray]:
+def surface_distances(p: np.ndarray, g: np.ndarray, spacing: Sequence[float]) -> tuple[np.ndarray, np.ndarray]:
     """Directed surface distances (mm) ∂P→∂G and ∂G→∂P (computed inside the bounding box of P∪G + 2 voxels)."""
     u = p | g
     pts = np.argwhere(u)
-    lo = np.maximum(pts.min(0) - 2, 0); hi = np.minimum(pts.max(0) + 3, u.shape)
+    lo = np.maximum(pts.min(0) - 2, 0)
+    hi = np.minimum(pts.max(0) + 3, u.shape)
     sl = tuple(slice(a, b) for a, b in zip(lo, hi))
     sp_, sg_ = surface(p[sl]), surface(g[sl])
     dt_g = ndi.distance_transform_edt(~sg_, sampling=spacing)
@@ -47,11 +51,16 @@ def surface_distances(p: np.ndarray, g: np.ndarray, spacing: Sequence[float]) ->
     return dt_g[sp_], dt_p[sg_]
 
 
-def seg_metrics(pred: np.ndarray, ref: np.ndarray, spacing: Sequence[float], with_distances: bool = True) -> Dict[str, Any]:
+def seg_metrics(
+    pred: np.ndarray, ref: np.ndarray, spacing: Sequence[float], with_distances: bool = True
+) -> dict[str, Any]:
     """Per-patient metrics on one grid: dice, sensitivity, precision, vs, hd95_mm, hd_mm, assd_mm, tp/fp/fn, flags."""
-    p = pred.astype(bool); g = ref.astype(bool)
-    tp = int((p & g).sum()); fp = int((p & ~g).sum()); fn = int((~p & g).sum())
-    out: Dict[str, Any] = dict(dice=dice_binary(p, g), tp=tp, fp=fp, fn=fn)
+    p = pred.astype(bool)
+    g = ref.astype(bool)
+    tp = int((p & g).sum())
+    fp = int((p & ~g).sum())
+    fn = int((~p & g).sum())
+    out: dict[str, Any] = dict(dice=dice_binary(p, g), tp=tp, fp=fp, fn=fn)
     flags = []
     out["sensitivity"] = tp / (tp + fn) if (tp + fn) else np.nan
     if not (tp + fn):
@@ -76,7 +85,7 @@ def seg_metrics(pred: np.ndarray, ref: np.ndarray, spacing: Sequence[float], wit
     return out
 
 
-def bootstrap_ci(x: Sequence[float], n: int = 10000, seed: int = 0, level: float = 0.95) -> Tuple[float, float]:
+def bootstrap_ci(x: Sequence[float], n: int = 10000, seed: int = 0, level: float = 0.95) -> tuple[float, float]:
     """Percentile bootstrap CI of the mean over patients (resampling patients with replacement)."""
     x = np.asarray(x, float)
     x = x[~np.isnan(x)]
@@ -87,11 +96,12 @@ def bootstrap_ci(x: Sequence[float], n: int = 10000, seed: int = 0, level: float
     return float(np.percentile(means, a)), float(np.percentile(means, 100 - a))
 
 
-def reliability(scores: np.ndarray, labels: np.ndarray, n_bins: int = 10) -> Dict[str, np.ndarray]:
+def reliability(scores: np.ndarray, labels: np.ndarray, n_bins: int = 10) -> dict[str, np.ndarray]:
     """Reliability-diagram statistics (Guo et al. 2017) for voxel scores in [0, 1] and binary labels.
     Returns per-bin mean score (confidence of the positive class), positive fraction, counts, and the ECE
     = Σ_b (n_b/N)|frac_b − conf_b|. Voxels are not independent samples: ECE is a descriptive check."""
-    s = np.asarray(scores, float).ravel(); y = np.asarray(labels, float).ravel()
+    s = np.asarray(scores, float).ravel()
+    y = np.asarray(labels, float).ravel()
     idx = np.clip(np.digitize(s, np.linspace(0, 1, n_bins + 1)) - 1, 0, n_bins - 1)
     cnt = np.bincount(idx, minlength=n_bins).astype(float)
     conf = np.bincount(idx, weights=s, minlength=n_bins) / np.maximum(cnt, 1)

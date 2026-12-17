@@ -1,5 +1,6 @@
 """Geometry: affine round trips (oblique, anisotropic), slice sorting by t_k with shuffled files, reorientation with
 affine update, voxel volume = |det|, GridMapping JSON."""
+
 import itertools
 
 import numpy as np
@@ -26,7 +27,7 @@ def test_roundtrip_oblique_anisotropic(seed):
 def test_slice_normal_and_sorting_with_shuffled_files(synthetic_ct):
     files, hu, A = synthetic_ct
     ct = dicom_reader.load_ct_series(files)
-    assert np.array_equal(ct.image_hu, hu)                       # correct order + HU applied once
+    assert np.array_equal(ct.image_hu, hu)  # correct order + HU applied once
     assert np.allclose(ct.affine, A)
     assert ct.checks["slice_irregularity_mm"] < 1e-9
     assert ct.checks["hu_once_max_diff"] == 0
@@ -34,7 +35,7 @@ def test_slice_normal_and_sorting_with_shuffled_files(synthetic_ct):
 
 
 def test_t_k_uses_normal_not_z():
-    iop = [0, 1, 0, 0, 0, -1]                                    # sagittal: n = u × v = (-1, 0, 0)
+    iop = [0, 1, 0, 0, 0, -1]  # sagittal: n = u × v = (-1, 0, 0)
     n = geometry.slice_normal(iop)
     assert np.allclose(n, [-1, 0, 0])
     ipps = np.array([[5.0, 0, 0], [3.0, 0, 0], [4.0, 0, 0]])
@@ -45,7 +46,8 @@ def test_t_k_uses_normal_not_z():
 def test_reorient_inverse_and_affine(dst):
     src = ("L", "P", "S")
     a = np.arange(5 * 6 * 7).reshape(5, 6, 7)
-    A = np.diag([0.8, 0.9, 2.5, 1.0]); A[:3, 3] = [1, 2, 3]
+    A = np.diag([0.8, 0.9, 2.5, 1.0])
+    A[:3, 3] = [1, 2, 3]
     b = geometry.reorient(a, src, dst)
     assert np.array_equal(geometry.reorient(b, dst, src), a)
     B = geometry.reorient_affine(A, a.shape, src, dst)
@@ -58,6 +60,16 @@ def test_reorient_inverse_and_affine(dst):
 
 
 def test_gridmapping_json_roundtrip():
-    gm = geometry.GridMapping(("L", "P", "S"), ("L", "A", "S"), (5, 6, 7), (5, 6, 7), (1.0, 1.0, 2.0), (0, 0, 0),
-                              (5, 6, 7), (0.5, 0.5, 1.0), (10, 12, 7), (16, 16, 16))
+    gm = geometry.GridMapping(
+        ("L", "P", "S"),
+        ("L", "A", "S"),
+        (5, 6, 7),
+        (5, 6, 7),
+        (1.0, 1.0, 2.0),
+        (0, 0, 0),
+        (5, 6, 7),
+        (0.5, 0.5, 1.0),
+        (10, 12, 7),
+        (16, 16, 16),
+    )
     assert geometry.GridMapping.from_json(gm.to_json()) == gm

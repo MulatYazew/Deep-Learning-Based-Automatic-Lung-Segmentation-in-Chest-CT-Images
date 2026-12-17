@@ -1,0 +1,11 @@
+experiment_id,description,status,result,notes,date
+E-THR,threshold sweep 0.3–0.7 (validation),run,selected 0.5; mean Dice at 0.5 = 0.9745,indicative; same checkpoint,2026-12-17
+E-POST,post-processing none / keep2 / size_filter (validation),run,none 0.9745 / keep_2 0.9764 / size_filter 0.9748 → size_filter,indicative; same checkpoint; rule fixed in advance,2026-12-17
+E-WINDOW,"window [−1000, 300] vs [−1000, 400] (retraining)",not run,,did not fit the time budget,2026-12-17
+E-AUG,augmentation off vs on (retraining),not run,,did not fit the time budget,2026-12-17
+E-SPACING,1.5 mm vs 2.0 mm in-plane spacing (retraining),not run,,did not fit the time budget,2026-12-17
+E-NEAREST,nearest-neighbour training targets (retraining),not run,,did not fit the time budget,2026-12-17
+E-CV5,5-fold cross-validation,not run,,did not fit the time budget,2026-12-17
+E-AUTOCAST,float16 autocast controlled comparison,not run,,did not fit the time budget,2026-12-17
+E-HOLEFILL,hole-filling post-processing,not run,,did not fit the time budget,2026-12-17
+E-3DRENDER,marching-cubes 3D renders,not run,,did not fit the time budget,2026-12-17

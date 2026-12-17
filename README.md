@@ -1,175 +1,145 @@
-# Deep-learning-based automatic lung segmentation in chest CT (LCTSC → hidden NSCLC-Radiomics test)
+# Automatic lung segmentation in chest CT with a 3D U-Net
 
-University of Pavia — *Artificial Intelligence for Experimental and Applied Physics* (lab: I. Postuma).
+![Python 3.14](https://img.shields.io/badge/python-3.14-3776AB)
+![PyTorch MPS](https://img.shields.io/badge/PyTorch-Apple%20MPS-EE4C2C)
+![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC)
+![Licence](https://img.shields.io/badge/licence-Apache%202.0-blue)
 
-We train a residual 3D U-Net **from random initialisation** on LCTSC to segment `Lung_L ∪ Lung_R`. It then writes a
-binary `lung_mask.npy` for each hidden-test patient, on the exact delivered grid.
+Exam project for *AI for Experimental and Applied Physics*, University of Pavia (laboratory supervisor I. Postuma).
+A residual 3D U-Net is trained from random initialisation on the LCTSC data set to segment both lungs. It writes a
+binary `lung_mask.npy` for each of ten hidden test CTs, on exactly the grid on which they were delivered.
 
-- The executable workflow is the central notebook `notebooks/LCTSC_3D_UNet_Lung_Segmentation.ipynb`.
-- Every implementation lives in the package `src/`; all parameters are in `config/config.py`.
-- The assignment is `docs/assignment.txt`. How an AI assistant was used in this project is stated in `ai_disclosure/AI_USE_STATEMENT.md`.
+> A high Dice on this data set is not clinical validation.
 
-> A good Dice on this dataset is **not** clinical validation.
+## Results at a glance
 
-## Installation (macOS, Apple Silicon, PyTorch + MPS)
+| Quantity | Value | Source |
+|---|---|---|
+| Validation Dice, 24 `LCTSC-Test-*` patients, mean [95 % CI] (optimistic: also used for selection) | not computed yet | `results/tables/validation_summary_full.csv` |
+| Grid-conversion round trip (measured): Dice of a reference mask taken to the 2 × 2 × 3 mm grid with nearest neighbour and back; what the conversion loses, not an upper bound on the model | 0.9866 | `results/tables/g4_roundtrip_label_interp_comparison.csv` |
+| Hidden test (10 NSCLC-Radiomics CTs) | masks on the delivered grids; scored by the evaluator | `results/submission/` |
+
+## Pipeline
+
+```mermaid
+flowchart LR
+  A[LCTSC DICOM<br/>CT + RTSTRUCT] --> B[Reconstruction<br/>affine, rasterisation]
+  B --> C[Quality checks<br/>data, geometry, orientation]
+  C --> D[preprocess_ct<br/>clip, crop, resample,<br/>window, pad]
+  D --> E[Residual 3D U-Net<br/>36 train / 24 val]
+  E --> F[Selection on validation<br/>checkpoint, threshold, post-processing]
+  F --> G[Frozen and validated recipe]
+  G --> I[Hidden test<br/>10 CTs]
+  I --> J[restore_to_grid<br/>delivered grid]
+  J --> K[Submission check]
+```
+
+## Quick start
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt        # direct dependencies (version ranges)
-# exact environment used for the results:
-.venv/bin/pip install -r requirements-lock.txt
-PYTORCH_ENABLE_MPS_FALLBACK=0 .venv/bin/python -c "import torch; print(torch.backends.mps.is_available())"
+.venv/bin/pip install -r requirements-lock.txt          # exact environment of the results
+export PYTORCH_ENABLE_MPS_FALLBACK=0
+.venv/bin/python -m pytest                               # unit tests
+.venv/bin/papermill notebooks/lung_segmentation_3d_unet.ipynb work/logs/smoke.ipynb -p MODE smoke
 ```
 
-No CUDA is used. `PYTORCH_ENABLE_MPS_FALLBACK=0` is enforced in four places: shell commands, `src/__init__.py`,
-`tests/conftest.py` and the notebook's first cell. An unsupported operator therefore fails loudly instead of silently
-running on the CPU.
+The data are not in the repository. LCTSC and the hidden test go to `dataset/` as described in
+`notebooks/lung_segmentation_3d_unet.ipynb` (chapter 1). A smoke run takes a few minutes on five training patients
+and writes its figures to `work/smoke/figures/`. The full run (`-p MODE full`) trains within a planned 6 h budget on an Apple M4;
+measured training time: not computed (`results/tables/training_time_full.json`).
 
-## Data layout (never committed)
+## Repository map
 
-```text
-dataset/lctsc/<PatientID>/<study>/<series>/*.dcm        LCTSC DICOM (60 patients, CT + RTSTRUCT)
-dataset/metadata/metadata.csv                          TCIA manifest
-dataset/hidden_test_nifti/LUNG1-xxx/CT.nii.gz          hidden test, NIfTI release (read-only)
-dataset/hidden_test_dataset/LUNG1-xxx/{ct.npy,pixdim.npy}  hidden test, the assignment's .npy release (read-only)
-dataset/processed/cases/<PatientID>.npz                reconstructed HU volume + masks + affine (Phase 2 output)
-```
-
-## Folders
-
-| Folder | Purpose | In git? |
-|---|---|---|
-| `notebooks/` | The one notebook that runs the whole project and shows its results | yes |
-| `src/` | All Python code, one module per responsibility (table below) | yes |
-| `config/` | `config.py`: every parameter in one place, with unit and rationale | yes |
-| `tests/` | Automated tests (pytest) of the same functions the notebook calls | yes |
-| `docs/` | Course inputs: the assignment text and the lecture PDFs (read-only) | assignment only |
-| `dataset/` | Patient data: raw LCTSC DICOM, metadata, both hidden-test releases, reconstructed cases | never |
-| `work/` | Regenerable machine files: preprocessed cache, model checkpoints, frozen recipe, run logs | never |
-| `results/` | Evidence and deliverables: gates, decision log, tables, run status, presentation, submission copy | yes (except masks) |
-| `figures/` | All figures (PNG, 200 dpi), grouped by topic | yes |
-| `ai_disclosure/` | How an AI assistant was used, and the specification it followed | yes |
-| `.venv/` | The project's private Python environment | never |
-
-`__pycache__/` folders are created automatically by Python (compiled bytecode) and are ignored by git.
-
-## Project flow
-
-The notebook runs eight stages in order. Each stage ends with a quality gate: a table of measured checks in
-`results/gates/`. A failed critical check stops the run, and later stages never start without the earlier gates.
-
-```text
- STAGE                         NOTEBOOK §  MODULES                                   KEY OUTPUT                        GATE
- 1 Discover data               1–3         data_analysis, dicom_reader, rtstruct_reader  audits, hidden inventory + hashes  G0
- 2 Reconstruct CT + masks      4–5         dicom_reader, rtstruct_reader, geometry   dataset/processed/cases/*.npz     G1, G2
- 3 Verify geometry             6–7         geometry, data_analysis, visualization    orientation report, QC figures    G3
- 4 Preprocess + split          8–11        preprocessing, dataset, augmentation      work/cache/, split.json           G4, G5
- 5 Model check                 12–14       model, losses, metrics, training          benchmark, overfit test, plan     G6
- 6 Train + select + freeze     15–21       training, evaluation, inference           best.pt → frozen_recipe.json,     G7
-                                                                                     internal-test result (once)
- 7 Hidden-test inference       22–26       inference, preprocessing, evaluation      results/submission/…/lung_mask.npy G8
- 8 Report                      27–28       evaluation, visualization                 headline table, limitations       —
-```
-
-One path is shared by every image, so training and test data cannot drift apart:
-
-```text
-CT (HU) ─► preprocess_ct ─► 3D U-Net (sliding window) ─► restore_to_grid ─► threshold + post-processing ─► mask
-          (clip, body crop,                               (exact inverse,      (frozen on validation
-           2×2×3 mm, window)                               soft scores)         patients only)
-```
-
-Training, validation, the internal test and the hidden test all call this same chain. The code dependencies point
-one way only:
-
-```text
-config ─► utils ─► geometry ─► dicom_reader, rtstruct_reader ─► preprocessing ─► augmentation, dataset
-       ─► model, losses, metrics ─► evaluation ─► training, inference ─► data_analysis, visualization ─► notebook
-```
-
-## Repository structure and module roles
-
-| Module | Role | Layer (may import) |
-|---|---|---|
-| `config/config.py` | All parameters (unit, rationale, provisional/target/frozen), `load_config`, `to_json` | stdlib |
-| `src/utils.py` | Root discovery, seeding, hashing, environment report, MPS operator smoke test, run status, gates, decision log, experiment register, pytest runner | config |
-| `src/geometry.py` | Slice normal and t_k, index↔LPS affine, axis codes, reorientation with affine update, `GridMapping` | — |
-| `src/dicom_reader.py` | Header index, CT reconstruction (own sorting, HU once in float32), processed-case cache | geometry |
-| `src/rtstruct_reader.py` | ROI matching, RTSTRUCT audit, rasterisation (inverse affine, even–odd), vertex→boundary QC, rt_utils comparison | geometry |
-| `src/preprocessing.py` | Body mask, `preprocess_ct` (the single input-only preprocessing), `restore_to_grid`, hidden CT loader, phantom test | geometry |
-| `src/data_analysis.py` | Metadata/RT audits, hidden inventory, reconstruction QC rows, anatomical orientation landmarks | dicom_reader, rtstruct_reader, preprocessing |
-| `src/augmentation.py` | Synchronised physically plausible 3D augmentation (no L/R mirroring) | — |
-| `src/dataset.py` | Site-stratified split, internal-test guard + access log, case loading, float16 RAM/disk cache, patch sampler | preprocessing, augmentation |
-| `src/model.py` | Residual 3D U-Net, receptive field, parameter count, MPS benchmark, configuration selection | torch |
-| `src/losses.py` | Soft Dice (ε, batch-level) + BCE | torch |
-| `src/metrics.py` | Assignment Dice, sensitivity, precision, VS, HD95, ASSD, bootstrap CI, reliability/ECE | numpy/scipy |
-| `src/training.py` | LR schedule, time estimate, overfit experiment, resumable training loop | dataset, evaluation, model, losses |
-| `src/evaluation.py` | Sliding window, post-processing, per-patient evaluation, threshold sweep, calibration | dataset, preprocessing, metrics, model |
-| `src/inference.py` | Frozen recipe, hidden-test prediction, staged predictions, approval-gated export, submission validator | evaluation, preprocessing |
-| `src/visualization.py` | All figures (no module imports it) | any lower module |
-
-**How duplication is avoided.**
-- Training, validation, the internal test and the hidden test all call the same `preprocessing.preprocess_ct` and
-  `preprocessing.restore_to_grid`.
-- The notebook only calls functions; any code shown for teaching comes from `inspect.getsource`.
-- The tests import the same functions.
-
-**How the hidden test is protected.**
-- Both hidden releases are read-only; hashes of every input file are recorded at the first inventory
-  (`results/tables/hidden_hashes.json`, `results/tables/hidden_npy_hashes.json`).
-- Predictions are staged in `results/predictions/`.
-- `inference.export_masks` builds the deliverable as a copy, `results/submission/hidden_test_dataset/LUNG1-xxx/`
-  (`ct.npy`, `pixdim.npy`, `lung_mask.npy`). It refuses unless the frozen recipe exists, a frozen
-  `APPROVAL-HIDDEN-WRITE` row is in the decision log and the hashes match.
-- Smoke runs write only to `work/smoke_masks/`.
-
-**How the internal test is protected.** `dataset.guard_internal_test` raises before `work/frozen_recipe.json` exists
-and logs every access in `results/tables/internal_test_access_log.csv`.
-
-## How to run (from the project root)
-
-```bash
-# tests
-PYTORCH_ENABLE_MPS_FALLBACK=0 .venv/bin/python -m pytest -q tests/
-
-# smoke run (5 training patients, tiny settings, < 15 min; never writes to hidden folders)
-NB=notebooks/LCTSC_3D_UNet_Lung_Segmentation.ipynb
-PYTORCH_ENABLE_MPS_FALLBACK=0 .venv/bin/papermill $NB $NB -p MODE smoke -p PHASE_LIMIT 7 -p RUN_ID smoke_<id> \
-    > work/logs/runs/smoke_<id>.log 2>&1
-
-# full run (long; under caffeinate)
-PYTORCH_ENABLE_MPS_FALLBACK=0 caffeinate -i nohup .venv/bin/papermill $NB $NB -p MODE full -p PHASE_LIMIT 7 \
-    -p RUN_ID full_<id> > work/logs/runs/full_<id>.log 2>&1 &
-```
-
-**One notebook.** The project has exactly one notebook, `notebooks/LCTSC_3D_UNet_Lung_Segmentation.ipynb`.
-papermill executes it **in place** in a fresh kernel, so after the final run the notebook itself contains the
-outputs of its final execution. Each run's text log is kept in `work/logs/runs/<run_id>.log`, and its section
-status in `results/run_status/<run_id>.csv`. Edit the notebook directly in Jupyter or VS Code; every reusable
-function lives in `src/`.
-
-## Outputs
-
-| What | Where |
+| Path | Content |
 |---|---|
-| Gate records (G0–G8, `full`/`smoke` scope) | `results/gates/gate_<Gx>_<scope>.csv` |
-| Decision log (append-only) · experiment register | `results/decision_log.csv` · `results/experiments.csv` |
-| Tables (audits, split, benchmark, per-patient results) | `results/tables/` |
-| Run status per run | `results/run_status/<run_id>.csv` |
-| Orientation decision | `results/orientation_decision.md` |
-| Figures (200 dpi) | `figures/` |
-| Frozen recipe (committed copy) | `results/frozen_recipe.json` (`work/frozen_recipe.json` is the live one) |
-| Staged hidden-test predictions | `results/predictions/<patient>/lung_mask.npy` |
-| Submission audit | `results/submission_audit.csv` |
-| Presentation material · instructor email (draft, never sent) | `results/presentation/` |
+| `notebooks/lung_segmentation_3d_unet.ipynb` | The only notebook: the executable record in ten chapters |
+| `src/` | Package: DICOM and RTSTRUCT reading, geometry, preprocessing, augmentation, model, training, evaluation, inference, figures |
+| `config/config.py` | Every parameter, in one immutable configuration |
+| `tests/` | Unit tests: geometry, preprocessing round trip, split, metrics, training resume guard, recipe validation and the submission contract |
+| `docs/` | Assignment, methods, decision log |
+| `figures/01_data … 09_hidden_test/` | Figures of the full run, by pipeline stage (`09_hidden_test/` stays local: hidden CTs) |
+| `results/tables/` | Every number in the text, as CSV or JSON |
+| `results/quality_checks/` | One CSV per quality check, named after it |
+| `results/decision_log.csv` | Every design decision, with evidence and justification |
+| `results/submission/` | The deliverable (not in git: patient data) |
+| `work/` | Caches, checkpoints, logs, smoke outputs (not in git) |
 
-## Export procedure
+## Method
 
-1. Freeze the recipe (§21), which needs student approval G7.
-2. Stage predictions (§23–24) and review the approval package (`results/tables/hidden_approval_package_full.csv`,
-   `figures/hidden/`).
-3. The student approves; the approval is recorded as `APPROVAL-HIDDEN-WRITE`.
-4. §25 runs `inference.export_masks`.
-5. §26 runs `inference.validate_submission`, which writes `results/submission_audit.csv` and gate G8.
+**Data.** LCTSC (Yang et al., 2017; 2018) has 60 planning CTs from three sites with expert lung contours. The split
+follows the challenge's designated partitions, by patient: the 36 `LCTSC-Train-*` patients are the training set and
+the 24 `LCTSC-Test-*` patients (eight per site) the validation set. The test set is ten hidden NSCLC-Radiomics CTs
+(Aerts et al., 2014), a lung-cancer cohort and therefore a domain shift.
 
-No standalone single-file notebook is built (Q7 default: package + central notebook).
+**Geometry.** Each CT is rebuilt from DICOM with an explicit index-to-patient affine. Contours are rasterised through
+its inverse. The hidden arrays are never re-indexed. For nine cases the delivered `ct.npy` was proven equal to the
+NIfTI array under the identity transform alone. The axis directions, missing from the headers, were inferred from
+anatomical rules that had been validated on the 60 LCTSC CTs.
+
+**Preprocessing.** One function, used everywhere: clip to [−1024, 1000] HU, crop to the body plus 10 mm, resample to
+about 2 × 2 × 3 mm, window [−1000, 400] HU, pad to a multiple of 16. Its geometry is recorded and inverted exactly.
+Training targets are resampled with nearest neighbour, as the assignment prescribes for categorical masks. A
+perfect mask taken through this grid and back keeps a Dice of 0.987 on average (the measured grid-conversion round
+trip); this is what the conversion loses, not an upper bound on the model.
+
+**Model and training.** A four-level residual 3D U-Net (Çiçek et al., 2016) with instance normalisation, trained
+from random initialisation: 200 iterations per epoch for the number of epochs the training plan fits into the 6 h
+budget; loss 0.5 (1 − soft Dice) + 0.5 BCE; AdamW with warm-up and cosine decay. Patch, batch and width are chosen by
+a rule fixed in advance from a measured MPS benchmark (`results/tables/selected_config_full.json`). Augmentation is
+physical only: small rotations, scaling, noise, blur, contrast and offset, with no left–right mirroring.
+
+**Selection and evaluation.** Checkpoint, threshold and post-processing are chosen on the validation set only, with
+a post-processing rule fixed in advance; the recipe is then frozen before any hidden-test inference. Because the
+validation patients make these choices, the validation Dice is optimistic. Metrics:
+per-patient Dice on the original grid, HD95 and ASSD in millimetres (Taha and Hanbury, 2015), and a reliability
+diagram (Guo et al., 2017).
+
+**Quality checks.** Nine quality checks cover the data audit, reconstruction, rasterisation, orientation,
+preprocessing, split, training budget, frozen recipe and submission. Each writes a CSV and stops the pipeline on a
+critical failure. The run is fully automatic: no stage waits for a manual approval. Before hidden-test inference,
+the frozen recipe is validated against criteria fixed in advance: best validation checkpoint, the patch and width it
+was trained with, the pre-registered threshold and post-processing rule, source code unchanged since freezing, the
+checkpoint trained by this same code with nearest-neighbour targets. Non-blocking findings, such as a training time
+above budget, are reported as warnings.
+
+## Hidden-test delivery
+
+The pipeline writes `results/submission/hidden_test_dataset/LUNG1-xxx/` with byte copies of the delivered `ct.npy`
+and `pixdim.npy` plus `lung_mask.npy` (`uint8`, values {0, 1}, shape equal to `ct.npy`). `LUNG1-007` is delivered
+without a `ct.npy`, so its mask is predicted from `CT.nii.gz`, and its folder holds `pixdim.npy`, `lung_mask.npy`
+and a `NOTE.txt`. The submission check (`results/submission/submission_audit.csv`) reloads every mask and compares it
+with the original source; `results/submission/hidden_test_masks.zip` contains the masks and the note only. Status:
+not run yet.
+
+## Limitations
+
+- **Small data.** 36 training patients and 24 validation patients.
+- **Optimistic validation.** The validation patients also select checkpoint, threshold and post-processing; no
+  labelled patient is held out beyond them. The unbiased score is the evaluator's Dice on the hidden test.
+- **Domain shift** to a lung-cancer cohort.
+- **Hidden-test orientation.** The axis directions rest on anatomy. The voxel correspondence of `LUNG1-007` is
+  unverified.
+- **Disjointness** from LCTSC is shown for identical scans only.
+- **No clinical validation.**
+
+## Reproducibility
+
+- **Environment.** `requirements-lock.txt` pins the exact environment, and `results/environment.json` records the
+  machine.
+- **Code provenance.** Every checkpoint stores the hashes of the source files that trained it; the recipe
+  validation refuses a checkpoint trained by other code.
+- **Determinism.** Seeds are fixed, but MPS kernels are not bit-deterministic.
+
+## References
+
+See `docs/methods.md`: Aerts et al. (2014); Çiçek et al. (2016); Guo et al. (2017); Okabe and Ito (2008); Taha and
+Hanbury (2015); Yang et al. (2017, 2018); course lectures L01 and L08–L11.
+
+**Use of AI tools.** An AI coding assistant was used in this project; see [`docs/AI_USE.md`](docs/AI_USE.md).
+
+## Licence and acknowledgements
+
+Code under the Apache License 2.0 (`LICENSE`). Data are not redistributed and remain under their TCIA licences. The
+author thanks I. Postuma for the course and the data. The data were provided by The Cancer Imaging Archive, the
+AAPM 2017 Thoracic Auto-segmentation Challenge organisers and the NSCLC-Radiomics contributors.

@@ -1,0 +1,4 @@
+quantity,mean,min,ci95,n
+"resolution ceiling, nearest-neighbour targets (round-trip Dice, 36 dev. patients)",0.9865835875773075,0.981976055782134,,36
+"resolution ceiling, linear+threshold targets for comparison (round-trip Dice)",0.9879080860822241,0.9845312700481493,,36
+"validation Dice (LCTSC-Test-*, n = 24, optimistic)",0.9744769432403588,0.9253350293621239,"[0.9678, 0.9803]",24

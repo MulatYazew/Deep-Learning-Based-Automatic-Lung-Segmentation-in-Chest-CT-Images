@@ -1,0 +1,55 @@
+{
+  "recipe_sha256": "35b1815dad25eb0d41d2a17f7ce8bd38ad9c8ebb512681002058f0b7edef5aae",
+  "all_ok": true,
+  "checked_at": "2026-12-17T19:14:33",
+  "checks": [
+    {
+      "check": "checkpoint is the best validation epoch",
+      "value": "65a3286e2d97566f",
+      "expected": "65a3286e2d97566f",
+      "ok": "True"
+    },
+    {
+      "check": "patch equals the trained patch",
+      "value": "[96, 96, 48]",
+      "expected": "[96, 96, 48]",
+      "ok": "True"
+    },
+    {
+      "check": "width/depth equal the trained model",
+      "value": "[16, 4]",
+      "expected": "[16, 4]",
+      "ok": "True"
+    },
+    {
+      "check": "threshold follows the pre-registered rule",
+      "value": "0.5",
+      "expected": "0.5",
+      "ok": "True"
+    },
+    {
+      "check": "post-processing follows the pre-registered rule",
+      "value": "size_filter",
+      "expected": "size_filter",
+      "ok": "True"
+    },
+    {
+      "check": "source code unchanged since freezing",
+      "value": "recorded",
+      "expected": "recorded",
+      "ok": "True"
+    },
+    {
+      "check": "checkpoint trained by the current code",
+      "value": "recorded",
+      "expected": "recorded",
+      "ok": "True"
+    },
+    {
+      "check": "training targets equal the configuration",
+      "value": "nearest",
+      "expected": "nearest",
+      "ok": "True"
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "checkpoint": "work/checkpoints/final.pt",
+  "checkpoint_sha256": "65a3286e2d97566f2439575590f49a22c20ac4c215bd1b5abc2dcc07804cf599",
+  "checkpoint_epoch": 31,
+  "val_dice_mean_at_selection": 0.9744769432403588,
+  "model": {
+    "arch": "ResUNet3D",
+    "config_id": "b2_p96x96x48_c16_l4",
+    "batch": 2,
+    "patch": [
+      96,
+      96,
+      48
+    ],
+    "base": 16,
+    "levels": 4,
+    "t_iter_s": 1.5621368885040283,
+    "peak_GB": 2.589851648,
+    "fov_cm3": 5308.416,
+    "patches_in_budget": 23506,
+    "t_infer_largest_s": 8.823264122009277,
+    "largest_model_grid": [
+      256,
+      192,
+      144
+    ]
+  },
+  "threshold": 0.5,
+  "postprocess": "size_filter",
+  "orientation": {
+    "canonical_codes": "LAS",
+    "verdict": "PROVISIONAL",
+    "verdict_scope": "axis directions: anatomical landmarks; voxel correspondence ct.npy == NIfTI: VERIFIED; spacing: pixdim/zooms; array order: identity, never re-indexed",
+    "evidence": "results/orientation_decision.md; results/quality_checks/hidden_orientation_full.csv; results/tables/hidden_release_comparison_full.csv"
+  },
+  "split_file": "results/tables/split.json",
+  "config": {
+    "root": "/Users/mulatyazewchekol/Documents/AI4ST/Second Year/First-Semester/Physical Sensors and Systems for BioMedical Imaging/Semester_Project/Deep-Learning-Based-Automatic-Lung-Segmentation-in-Chest-CT-Images",
+    "mode": "full",
+    "phase_limit": 7,
+    "run_id": "20261217-123326_full_p7",
+    "seed": 20261216,
+    "data_root": "dataset",
+    "lctsc_dir": "dataset/lctsc",
+    "meta_csv": "dataset/metadata/metadata.csv",
+    "hidden_dir": "dataset/hidden_test_nifti",
+    "hidden_ct_name": "CT.nii.gz",
+    "hidden_npy_dir": "dataset/hidden_test_dataset",
+    "hidden_npy_ct": "ct.npy",
+    "hidden_npy_pixdim": "pixdim.npy",
+    "submission_dir": "results/submission/hidden_test_dataset",
+    "mask_name": "lung_mask.npy",
+    "processed_cases": "dataset/processed/cases",
+    "work": "work",
+    "cache": "work/cache",
+    "checkpoints": "work/checkpoints",
+    "logs": "work/logs",
+    "smoke_masks": "work/smoke_masks",
+    "frozen_recipe": "work/frozen_recipe.json",
+    "results": "results",
+    "tables": "results/tables",
+    "quality_checks": "results/quality_checks",
+    "run_status": "results/run_status",
+    "predictions": "results/predictions",
+    "presentation": "results/presentation",
+    "figures": "figures",
+    "smoke_patients": [
+      "LCTSC-Train-S1-001",
+      "LCTSC-Train-S1-002",
+      "LCTSC-Train-S2-001",
+      "LCTSC-Train-S2-002",
+      "LCTSC-Train-S3-001"
+    ],
+    "tol_contour_plane_mm": 0.1,
+    "tol_slice_regularity_mm": 0.01,
+    "tol_hu_once": 0.5,
+    "tol_affine_roundtrip_vox": 1e-06,
+    "air_hu": [
+      -1050.0,
+      -950.0
+    ],
+    "lung_mean_hu": [
+      -900.0,
+      -650.0
+    ],
+    "lung_volume_l": [
+      1.5,
+      8.0
+    ],
+    "landmark_min_accuracy": 0.85,
+    "landmark_max_p_wrong": 0.001,
+    "landmark_downsample": 2,
+    "canonical_codes": [
+      "L",
+      "A",
+      "S"
+    ],
+    "rtutils_patients": [
+      "LCTSC-Test-S1-101",
+      "LCTSC-Train-S1-001",
+      "LCTSC-Train-S2-001",
+      "LCTSC-Train-S3-001",
+      "LCTSC-Train-S3-012"
+    ],
+    "hu_clip": [
+      -1024.0,
+      1000.0
+    ],
+    "window": [
+      -1000.0,
+      400.0
+    ],
+    "body_threshold_hu": -500.0,
+    "body_opening_iter": 2,
+    "crop_margin_mm": 10.0,
+    "target_spacing": [
+      2.0,
+      2.0,
+      3.0
+    ],
+    "label_interp": "nearest",
+    "pad_multiple": 16,
+    "roundtrip_target_dice": 0.99,
+    "aug_p_rot": 0.3,
+    "aug_rot_cc_deg": 10.0,
+    "aug_rot_other_deg": 5.0,
+    "aug_p_scale": 0.3,
+    "aug_scale": [
+      0.9,
+      1.1
+    ],
+    "aug_p_noise": 0.3,
+    "aug_noise_sigma_hu": 15.0,
+    "aug_p_blur": 0.15,
+    "aug_blur_sigma_vox": [
+      0.5,
+      1.0
+    ],
+    "aug_p_contrast": 0.3,
+    "aug_contrast": [
+      0.9,
+      1.1
+    ],
+    "aug_p_offset": 0.3,
+    "aug_offset_hu": 20.0,
+    "fg_prob": 0.5,
+    "base_channels": 16,
+    "levels": 4,
+    "channel_cap": 256,
+    "bench_grid": [
+      [
+        1,
+        [
+          64,
+          64,
+          32
+        ],
+        16
+      ],
+      [
+        2,
+        [
+          64,
+          64,
+          32
+        ],
+        16
+      ],
+      [
+        1,
+        [
+          96,
+          96,
+          48
+        ],
+        16
+      ],
+      [
+        2,
+        [
+          96,
+          96,
+          48
+        ],
+        16
+      ],
+      [
+        1,
+        [
+          128,
+          128,
+          64
+        ],
+        16
+      ],
+      [
+        2,
+        [
+          128,
+          128,
+          64
+        ],
+        16
+      ],
+      [
+        1,
+        [
+          160,
+          160,
+          64
+        ],
+        16
+      ],
+      [
+        2,
+        [
+          160,
+          160,
+          64
+        ],
+        16
+      ],
+      [
+        1,
+        [
+          128,
+          128,
+          64
+        ],
+        24
+      ]
+    ],
+    "bench_warmup": 3,
+    "bench_timed": 20,
+    "mem_budget_gb": 12.0,
+    "mem_headroom": 0.2,
+    "min_train_patches": 12000,
+    "overfit_iters": 250,
+    "overfit_target_dice": 0.95,
+    "train_budget_h": 6.0,
+    "budget_safety": 0.85,
+    "iters_per_epoch": 200,
+    "val_every": 2,
+    "lr": 0.001,
+    "weight_decay": 1e-05,
+    "warmup_iters": 300,
+    "final_lr": 1e-05,
+    "grad_clip": 1.0,
+    "loss_alpha": 0.5,
+    "loss_beta": 0.5,
+    "loss_eps": 1e-05,
+    "smoke_epochs": 2,
+    "smoke_iters": 5,
+    "smoke_patch": [
+      64,
+      64,
+      32
+    ],
+    "threshold": 0.5,
+    "thresholds_sweep": [
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7
+    ],
+    "sw_overlap": 0.5,
+    "post_keep": 2,
+    "post_min_frac": 0.01,
+    "post_candidates": [
+      "none",
+      "keep_2",
+      "size_filter"
+    ],
+    "post_tie_margin": 0.002,
+    "bootstrap_n": 10000
+  },
+  "git_commit": "60fac0acb10d12dfea5a79ed80da6b43a44629af",
+  "module_hashes": {
+    "src/__init__.py": "57d05b39ca8323932b05cabbc7480d95e7dfdb0f4b1ad74461f3a56c1c950d89",
+    "src/augmentation.py": "9d875f8b372cbda2b21a4f7e91919e6c666d2d81c32a9230a991c03edc4a2b2e",
+    "src/data_analysis.py": "02929a408152f8d940ec5a93bff77893cdf1870bc28424c3df23328043cb81a4",
+    "src/dataset.py": "77a9b98cf65b20fc4a9c27384904a774e80555e2fa1b093854a1822f25ae02c3",
+    "src/dicom_reader.py": "381e0a4587bd6a0342367c27bb9ab8b951122971790516ba6fa4e0f33ba7bc21",
+    "src/evaluation.py": "0e9019e03fc22a829460c7681b46e9269876ec9d9c145e8412fa64cde42c4e96",
+    "src/geometry.py": "35d257f74805d96eb521881e43890bddf157c7b63ff74d4a213522b1f4e6d0da",
+    "src/inference.py": "a517f58890756c341ac5f1f801255257efa82a9dfd8ae56bd786f842cca22c01",
+    "src/losses.py": "8c051f9c63591bfca6d78b031dcd426e354cbeb15631bf37fb8c90a71ec6c427",
+    "src/metrics.py": "adeee5993831462d3626c74be30f2b0f51dea299c1002f7622bdfc27b5d88eef",
+    "src/model.py": "e8049a3ff3ba3e5b011f3e08febbef1d7a92c1339a55b8a20290d0082544274f",
+    "src/preprocessing.py": "16c2bc1bb6f8af5cbb10df1ee23bbdec23e659ccb3625efc8986f59c6bb054bb",
+    "src/rtstruct_reader.py": "dd98db9253fdf40c6e7a3f234525efe357c658e492f0ea9c9d189517e33d9f9c",
+    "src/training.py": "8f5ae7f852219d87955f7de632afdd8646505bdb6eb7fa20e56e82cfd8c50cf8",
+    "src/utils.py": "546fb37833953ebe7e34daf43fbcf4730613dfc7ccf1024eeeb785a3b0206f3c",
+    "src/visualization.py": "3475ec3025918f9a04a8213cd446282ecc381d82307fef7772ac2ce6344bcf55",
+    "config/config.py": "0a2d4086ee132dc788b3eedf30eee21e30de88345ea4eb90b92c111a874d09bb"
+  },
+  "frozen_at": "2026-12-17T18:04:24"
+}

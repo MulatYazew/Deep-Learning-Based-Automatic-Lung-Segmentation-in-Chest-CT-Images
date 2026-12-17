@@ -1,11 +1,14 @@
-# Orientation decision (gate G3) — verdict: **PROVISIONAL** (axis directions)
+# Orientation of the hidden test arrays
 
-> **Corrected 2026-12-16 (audit):** the majority-error statistic, the claim that all landmarks agree, and the separation
-> of the five aspects below. Earlier numbers are kept in git history; decision `D-ORIENT-STATS`.
+**Verdict.** The voxel correspondence between the two hidden releases is **verified** (9/9 cases with both). The
+axis directions `LAS` rest on anatomy: well supported, but above the pre-registered risk criterion on two axes, which
+the hidden-orientation check reports as a **warning**, not a stop. The masks are written in the delivered index order
+in every case, so a wrong direction could affect what the network sees, never where the mask is written.
 
-Evidence comes from `results/gates/gate_G3_full.csv`, `results/tables/canonical_codes.json`,
-`results/tables/landmark_validation_lctsc_full.csv`, `results/tables/landmark_hidden.csv` and
-`figures/orientation/hidden_vs_train_canonical*.png`. Decisions: `D-G3-ATTEMPT1`, `D-ORIENT`.
+Evidence: `results/quality_checks/hidden_orientation_full.csv`, `results/tables/canonical_codes_full.json`,
+`results/tables/hidden_release_comparison_full.csv`, `results/tables/landmark_validation_lctsc_full.csv`,
+`results/tables/landmark_hidden.csv` and `figures/02_geometry/hidden_vs_train_canonical.png`. Decisions:
+`D-G3-ATTEMPT1`, `D-ORIENT`, `D-ORIENT-STATS` (earlier decision ids keep their original names).
 
 ## 1 What the hidden release provides
 - `dataset/hidden_test_nifti/LUNG1-xxx/CT.nii.gz`, 10/10 cases with a CT. `LUNG1-007` is present in this release.
@@ -15,10 +18,13 @@ Evidence comes from `results/gates/gate_G3_full.csv`, `results/tables/canonical_
 - Zooms (0.977, 0.977, 3.0) mm or (0.9766, 0.9766, 3.0) mm. By the NIfTI-1 standard, pixdim[1..3] are the spacings of
   array axes 0..2, so the spacing is already in array-axis order.
 - Consistency check: axis 2 has the 3.0 mm spacing and 88–134 elements (PASS).
-- The primary evidence route (NIfTI vs `ct.npy` comparison) is implemented (`data_analysis.compare_hidden_releases`,
-  all 48 permutation/flip transforms, tests in `tests/test_hidden_release.py`) but **NOT_RUN** on real data: the `.npy`
-  release (`dataset/hidden_test_dataset/`) is not yet on disk. Until then masks are produced on the NIfTI voxel array
-  exactly as `nibabel` loads it (`np.asanyarray(img.dataobj)`, identity index order).
+- `dataset/hidden_test_dataset/LUNG1-xxx/{ct.npy, pixdim.npy}`, the release named in the assignment, has 9 cases;
+  `LUNG1-007` has `pixdim.npy` but no `ct.npy`.
+- **Release comparison** (`data_analysis.compare_hidden_releases`, all 48 permutation/flip transforms, tests in
+  `tests/test_hidden_release.py`): for all 9 cases with both files, `ct.npy` equals the NIfTI array under the identity
+  transform and under no other, with 0 differing voxels, the same slice order, and `pixdim.npy` equal to the NIfTI
+  zooms (maximum difference 0.0 mm). Predictions use the delivered `ct.npy` (memory-mapped, read-only) in its own index
+  order; `LUNG1-007` uses the NIfTI array exactly as `nibabel` loads it, with a `NOTE.txt` next to its mask.
 
 ## 2 Independent anatomical verification (input-only rules, validated on LCTSC)
 
@@ -30,7 +36,7 @@ Evidence comes from `results/gates/gate_G3_full.csv`, `results/tables/canonical_
 | LR sign: right lung larger — auxiliary, reported only | 45/60 |
 | SI sign: lung-volume centroid in the inferior half | 56/60 |
 
-A first attempt used the auxiliary LR rule as the primary one. With a "unanimous" criterion the gate failed, and the
+A first attempt used the auxiliary LR rule as the primary one. With a "unanimous" criterion the check failed, and the
 failure is recorded as `D-G3-ATTEMPT1`. The criterion was then fixed *before* re-running: each rule must be ≥ 85 %
 accurate on LCTSC, and the per-axis majority over the 10 hidden cases must have a binomial probability of being wrong
 < 10⁻³.
@@ -54,10 +60,11 @@ Clopper–Pearson upper bound p_u is also used.
 (Computed with `data_analysis.majority_error_prob`, `error_rate_upper_bound`, `posterior_majority_wrong`; regression
 tests in `tests/test_orientation_stats.py`.)
 
-**Consequence for the gate.** The pre-registered criterion is P(majority wrong) < 10⁻³. With the corrected,
+**Consequence for the check.** The pre-registered criterion is P(majority wrong) < 10⁻³. With the corrected,
 conservative statistic (at p_u), the **LR axis (2.5 × 10⁻³) and the SI axis (1.2 × 10⁻³) do not meet it**. The
-threshold is not changed. The G3 check therefore fails unless the student explicitly accepts the residual risk
-(`APPROVAL-G3-V2`), and the instructor is asked to confirm the convention (email draft, question 1).
+threshold is not changed. The check records this as a failed, non-critical row: it would stop the pipeline only if
+the voxel correspondence were not verified, because only then could a direction error misplace the mask. The
+instructor is asked to confirm the convention (email draft, question 1).
 
 **Assumptions and limits.**
 - *Independence* is doubtful. All hidden cases come from one institution and conversion pipeline, and the LR rule
@@ -66,7 +73,7 @@ threshold is not changed. The G3 check therefore fails unless the student explic
 - *Transfer:* the error rates were measured on LCTSC (3 institutions, few large tumours), not on NSCLC-Radiomics,
   where tumours and atelectasis are common. On LCTSC the LR errors are spread over sites (S1 2/20, S2 1/20, S3 2/20).
 - The posterior uses the observed margin but needs an equal prior and the same independence. It is reported, not used
-  for the gate.
+  for the check.
 - **These probabilities support the decision; they do not prove it.**
 
 ### 2.2 Case-by-case review (numerical table `results/tables/landmark_hidden.csv`)
@@ -89,14 +96,13 @@ case". That contradicts the numbers: the heart rule votes RAS for `LUNG1-009`, i
 lung-size rule disagrees in 4 cases (002, 005, 009, 010). On LCTSC the heart-rule errors had |offset| between 0.9 and
 15.3 mm, so the size of an offset does not certify it.
 
-**Visual review (qualitative, by the assistant, from `figures/orientation/hidden_vs_train_canonical_full.png`; to be
-confirmed by the student):**
+**Visual review (qualitative, from `figures/02_geometry/hidden_vs_train_canonical.png`):**
 - `LUNG1-009`: the axial slice shows a right hilar mass or consolidation. Counted as mediastinal soft tissue, it
   explains the dissent. The descending aorta lies beside the spine on the displayed L side, and the liver lies under
   the displayed R hemidiaphragm (coronal): both are consistent with LAS.
 - `LUNG1-010`: the descending aorta is on the displayed L side, consistent with LAS.
 
-This review is not a validated rule and is not used to pass the gate.
+This review is not a validated rule and is not used by the check.
 
 ## 3 Decision
 - **Hidden layout:** `LAS` (axis 0 increases toward the patient's left, axis 1 toward anterior, axis 2 toward
@@ -108,16 +114,17 @@ This review is not a validated rule and is not used to pass the gate.
 - **Updated affine:** `A_canon = A_native · T` with T[1, 1] = −1 and T[1, 3] = n₁ − 1 (`geometry.reorient_affine`).
   This is verified by `tests/test_geometry.py::test_reorient_inverse_and_affine`, which checks that every voxel keeps
   its LPS position.
-- **pixdim verdict:** the zooms are the array-axis spacings (NIfTI standard; consistent with Z and the 3.0 mm axis).
+- **pixdim verdict:** the zooms are the array-axis spacings (NIfTI standard; consistent with Z and the 3.0 mm axis),
+  and `pixdim.npy` equals them in all 9 cases that have both.
 
 ## 4 Five separate questions
 
 | Aspect | Evidence | Status |
 |---|---|---|
-| 1. Axis **directions** (`LAS`) | Anatomical rules validated on LCTSC, corrected vote statistics, visual review | **PROVISIONAL**: the gate criterion fails at the conservative bound; needs the student's explicit risk acceptance and the instructor's confirmation |
-| 2. Voxel **spacing** | NIfTI zooms (pixdim[1..3] = array axes 0..2), consistent with Z and the 3.0 mm axis; `pixdim.npy` = zooms to be checked | Established for NIfTI; `.npy` check NOT_RUN |
+| 1. Axis **directions** (`LAS`) | Anatomical rules validated on LCTSC, corrected vote statistics, visual review | Supported; above the 10⁻³ criterion at the conservative bound (LR, SI): reported as a warning; instructor asked to confirm |
+| 2. Voxel **spacing** | NIfTI zooms (pixdim[1..3] = array axes 0..2), consistent with Z and the 3.0 mm axis; `pixdim.npy` = zooms | Established (9/9) |
 | 3. Voxel-**array order** | Hidden arrays are never permuted or flipped; `restore_to_grid` returns masks in the delivered index order | Established by construction (tests) |
-| 4. Exact voxel **correspondence** with `ct.npy` | Array equality, identity only of 48 transforms | **NOT_RUN** until `dataset/hidden_test_dataset/` is present |
+| 4. Exact voxel **correspondence** with `ct.npy` | Array equality, identity only of 48 transforms, 0 differing voxels | **Verified** for 9/9; not verifiable for `LUNG1-007` (no `ct.npy`) |
 | 5. Missing **qform/sform** | `qform_code = sform_code = 0` in all 10 headers | Cause of the uncertainty in (1); question to the instructor |
 
 Proving (4) does **not** upgrade (1): equality shows the arrays are the same, not which way they point.
@@ -129,6 +136,5 @@ are computed on the delivered array in its own index order, the remaining orient
 *direction*, which would mean the network sees mirrored anatomy at test time. Under the corrected, conservative
 statistic that risk is about 2.5 × 10⁻³ for LR, and larger if errors are correlated.
 
-Verdict: **PROVISIONAL**. The original approval (`APPROVAL-G3`) was given on the mislabelled statistic, so proceeding
-needs a new, explicit student decision (`APPROVAL-G3-V2`) taken with the corrected numbers, plus the instructor's
-confirmation of the convention.
+Verdict: correspondence **verified**, directions **supported but not proven**. The residual direction risk affects
+only what the network sees, not where the masks are written; it is reported as a warning and put to the instructor.

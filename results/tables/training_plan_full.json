@@ -1,11 +1,11 @@
 {
   "budget_h": 6.0,
-  "t_iter_s": 3.037144088745117,
+  "t_iter_s": 1.5621368885040283,
   "iters_per_epoch": 200,
   "val_every": 2,
-  "t_val_s": 104.66875004768372,
+  "t_val_s": 355.75833892822266,
   "t_ckpt_s": 3.0,
-  "epochs": 32,
-  "total_iters": 6400,
-  "est_total_h": 5.8912283802032475
+  "epochs": 43,
+  "total_iters": 8600,
+  "est_total_h": 5.892272646692064
 }

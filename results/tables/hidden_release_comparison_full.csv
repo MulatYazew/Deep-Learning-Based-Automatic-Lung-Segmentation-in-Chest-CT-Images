@@ -1,0 +1,10 @@
+patient,n_transforms,n_shape_compatible,matches,identity_equal,only_identity,max_abs_diff_identity,mean_abs_diff_identity,n_diff_identity,slice_order_same,pixdim_equal,pixdim_max_abs_diff_mm
+LUNG1-001,48,16,"[""perm=(0, 1, 2) flips=---""]",True,True,0.0,0.0,0,True,True,0.0
+LUNG1-002,48,16,"[""perm=(0, 1, 2) flips=---""]",True,True,0.0,0.0,0,True,True,0.0
+LUNG1-003,48,16,"[""perm=(0, 1, 2) flips=---""]",True,True,0.0,0.0,0,True,True,0.0
+LUNG1-004,48,16,"[""perm=(0, 1, 2) flips=---""]",True,True,0.0,0.0,0,True,True,0.0
+LUNG1-005,48,16,"[""perm=(0, 1, 2) flips=---""]",True,True,0.0,0.0,0,True,True,0.0
+LUNG1-006,48,16,"[""perm=(0, 1, 2) flips=---""]",True,True,0.0,0.0,0,True,True,0.0
+LUNG1-008,48,16,"[""perm=(0, 1, 2) flips=---""]",True,True,0.0,0.0,0,True,True,0.0
+LUNG1-009,48,16,"[""perm=(0, 1, 2) flips=---""]",True,True,0.0,0.0,0,True,True,0.0
+LUNG1-010,48,16,"[""perm=(0, 1, 2) flips=---""]",True,True,0.0,0.0,0,True,True,0.0

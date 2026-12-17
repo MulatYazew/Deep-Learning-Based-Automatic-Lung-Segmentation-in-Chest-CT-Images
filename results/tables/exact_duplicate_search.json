@@ -1,0 +1,18 @@
+{
+ "n_reference_slices": 58238,
+ "n_hidden_variants": 8728,
+ "hits": {
+  "LUNG1-001": [],
+  "LUNG1-002": [],
+  "LUNG1-003": [],
+  "LUNG1-004": [],
+  "LUNG1-005": [],
+  "LUNG1-006": [],
+  "LUNG1-007": [],
+  "LUNG1-008": [],
+  "LUNG1-009": [],
+  "LUNG1-010": []
+ },
+ "positive_control_found": true,
+ "elapsed_s": 58.0
+}

@@ -1,0 +1,26 @@
+[project]
+name = "lctsc-lung-segmentation"
+version = "1.0.0"
+description = "3D U-Net lung segmentation in chest CT, trained from scratch on LCTSC; masks on the delivered hidden-test grid"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+
+# This file also marks the project root: the notebook walks up from its folder until it finds pyproject.toml + src/.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["work", "dataset", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E702", "E731", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402"]
+"notebooks/*" = ["E402", "I001"]

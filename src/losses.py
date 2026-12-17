@@ -5,6 +5,7 @@ voxels of all patches) and has a smoothing ε that keeps it defined for empty pa
 Dice, which is binarised, has no ε and is computed once per patient on the full delivered grid.
 BCE gives well-behaved per-voxel gradients early in training, when soft Dice is flat.
 """
+
 from __future__ import annotations
 
 import torch
@@ -18,7 +19,8 @@ def soft_dice(logits: torch.Tensor, target: torch.Tensor, eps: float = 1e-5) -> 
     return (2 * inter + eps) / (p.sum() + target.sum() + eps)
 
 
-def dice_bce_loss(logits: torch.Tensor, target: torch.Tensor, alpha: float = 0.5, beta: float = 0.5,
-                  eps: float = 1e-5) -> torch.Tensor:
+def dice_bce_loss(
+    logits: torch.Tensor, target: torch.Tensor, alpha: float = 0.5, beta: float = 0.5, eps: float = 1e-5
+) -> torch.Tensor:
     """α·(1 − SoftDice_ε) + β·mean BCEWithLogits. Scalar tensor."""
     return alpha * (1 - soft_dice(logits, target, eps)) + beta * F.binary_cross_entropy_with_logits(logits, target)

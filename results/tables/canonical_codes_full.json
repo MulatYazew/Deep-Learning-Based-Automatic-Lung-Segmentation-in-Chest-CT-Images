@@ -1,0 +1,80 @@
+{
+  "canonical_codes": "LAS",
+  "verdict": "PROVISIONAL",
+  "verdict_scope": "axis directions: anatomical landmarks; voxel correspondence ct.npy == NIfTI: VERIFIED; spacing: pixdim/zooms; array order: identity, never re-indexed",
+  "correspondence": "VERIFIED",
+  "cases_without_ct_npy": [
+    "LUNG1-007"
+  ],
+  "p_majority_wrong": {
+    "axis0=L": {
+      "votes": "9/10",
+      "dissent": [
+        "LUNG1-009"
+      ],
+      "rule_errors": "5/60",
+      "p_hat": 0.0833,
+      "p_ucb": 0.1673,
+      "conf": 0.95,
+      "p_majority_wrong_hat": 5.23259676926652e-05,
+      "p_tie_hat": 0.0006554680178758134,
+      "p_majority_wrong_ucb": 0.0024851131340429496,
+      "p_tie_ucb": 0.01321113259016717,
+      "p_majority_wrong": 0.0024851131340429496,
+      "posterior_wrong_given_split_ucb": 2.6493352553180933e-06,
+      "observed_split_tail_ucb": 8.704529646156469e-07
+    },
+    "axis1=A": {
+      "votes": "10/10",
+      "dissent": [],
+      "rule_errors": "1/60",
+      "p_hat": 0.0167,
+      "p_ucb": 0.0766,
+      "conf": 0.95,
+      "p_majority_wrong_hat": 4.249398086626227e-09,
+      "p_tie_hat": 2.9795322817835004e-07,
+      "p_majority_wrong_ucb": 3.2447711664190844e-05,
+      "p_tie_ucb": 0.0004472323131096812,
+      "p_majority_wrong": 3.2447711664190844e-05,
+      "posterior_wrong_given_split_ucb": 1.551829774105281e-11,
+      "observed_split_tail_ucb": 6.991247445627276e-12
+    },
+    "axis2=S": {
+      "votes": "10/10",
+      "dissent": [],
+      "rule_errors": "4/60",
+      "p_hat": 0.0667,
+      "p_ucb": 0.1461,
+      "conf": 0.95,
+      "p_majority_wrong_hat": 1.4576598120205234e-05,
+      "p_tie_hat": 0.0002350326128334093,
+      "p_majority_wrong_ucb": 0.0011989053516406434,
+      "p_tie_ucb": 0.007614690555101974,
+      "p_majority_wrong": 0.0011989053516406434,
+      "posterior_wrong_given_split_ucb": 2.1494865415765158e-08,
+      "observed_split_tail_ucb": 4.430156702197649e-09
+    }
+  },
+  "rule_accuracy_lctsc": {
+    "LR/AP axis (body width)": [
+      60,
+      60
+    ],
+    "AP sign (bone posterior)": [
+      59,
+      60
+    ],
+    "LR sign (heart left) [primary]": [
+      55,
+      60
+    ],
+    "LR sign (right lung larger) [auxiliary]": [
+      45,
+      60
+    ],
+    "SI sign (lung centroid toward base)": [
+      56,
+      60
+    ]
+  }
+}
